@@ -487,11 +487,11 @@ const WP=[
  {n:'火箭炮',rate:1,dmg:42,spd:32,pel:1,spr:0,splash:1,col:'#ff6b3a'},
 ];
 const META=[
- {id:'sol',g:'兵',n:'起始兵力',d:l=>`開局 ${10+l*10} 隻小貓`,max:8,cost:l=>Math.round(300*Math.pow(l+1,2.3)/100)*100},
- {id:'dmg',g:'火',n:'火力訓練',d:l=>`傷害 +${l*15}%`,max:8,cost:l=>Math.round(400*Math.pow(l+1,2.3)/100)*100},
- {id:'wall',g:'牆',n:'防線工事',d:l=>`防線耐久 +${l*25}%`,max:5,cost:l=>Math.round(400*Math.pow(l+1,2.2)/100)*100},
- {id:'gun',g:'槍',n:'起始武器',d:l=>`開局使用${WP[l].n}`,max:2,cost:l=>[20000,60000][l]},
- {id:'coin',g:'金',n:'戰利品',d:l=>`金幣收益 +${l*20}%`,max:4,cost:l=>Math.round(800*Math.pow(l+1,2.3)/100)*100},
+ {id:'sol',g:'兵',n:'起始兵力',d:l=>`開局 ${10+l*10} 隻小貓`,max:8,cost:l=>Math.round(210*Math.pow(l+1,2.3)/100)*100},
+ {id:'dmg',g:'火',n:'火力訓練',d:l=>`傷害 +${l*15}%`,max:8,cost:l=>Math.round(280*Math.pow(l+1,2.3)/100)*100},
+ {id:'wall',g:'牆',n:'防線工事',d:l=>`防線耐久 +${l*25}%`,max:5,cost:l=>Math.round(280*Math.pow(l+1,2.2)/100)*100},
+ {id:'gun',g:'槍',n:'起始武器',d:l=>`開局使用${WP[l].n}`,max:2,cost:l=>[14000,42000][l]},
+ {id:'coin',g:'金',n:'戰利品',d:l=>`金幣收益 +${l*20}%`,max:4,cost:l=>Math.round(560*Math.pow(l+1,2.3)/100)*100},
 ];
 const ZT={
  w:{hp:1,spd:2.4,sz:1,wd:1,bite:1,coin:.2},
@@ -534,7 +534,7 @@ function cfg(n){
 }
 /* expected player power at level n (base upgrades + captains) */
 function PWR(n){const md=Math.min(8,Math.floor(n/8)),cd=n<10?0:n<30?.16:n<60?.22:.4,wl=Math.min(5,Math.round(n/14));return{dm:(1+.15*md)*(1+cd),wl:1+.25*wl}}
-const VERSION='1.11';
+const VERSION='1.12';
 const CTIER=[[1500,.3],[1000,.2],[600,.1],[300,.05]];
 const DIFF={g:1,w:1};
 function zWeights(n){return[['w',10],['r',n>=4?3+n*.04:0],['t',n>=11?.6+n*.012:0],['e',n>=21?.6+n*.008:0],['s',n>=41?.5+n*.008:0],['j',n>=71?1+n*.01:0]]}
@@ -1182,7 +1182,7 @@ function nextStage(){S.stg++;S.stT=0;const s=stage();if(!s)return;
 /* ================= spawning ================= */
 function spawnZ(C,lane,type,d,x){
  const t=ZT[type],x0=laneX0(C,lane),w=laneW(C);
- const hp=S?C.ratio*(1+clamp(S.t/C.dur,0,1)*.6)*Math.pow(Math.max(S.sol,5),.92)*30/S.R*t.hp/1.25*S.G*1.224:1e9;
+ const hp=S?C.ratio*(1+clamp(S.t/C.dur,0,1)*.6)*Math.pow(Math.max(S.sol,5),.92)*30/S.R*t.hp/1.25*S.G*1.04:1e9;
  Z.push({type,lane,x:x!==undefined?x:x0+w/2+rand(-1,1)*w*.42,d:d||LEN+rand(0,4),hp,max:hp,spd:t.spd*C.spd*rand(.88,1.12)*(S?1-S.cap.slow:1),sz:t.sz*rand(.94,1.06),
   spr:ri(0,3),yaw:rand(-.25,.25),fl:-1,wob:Math.random()*TAU,stop:type==='s'?rand(9,13):0,spT:rand(1,2.5),jt:rand(2,4),jmp:0,jy:0,lb:-1});
 }
