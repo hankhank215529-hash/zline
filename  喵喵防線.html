@@ -545,7 +545,7 @@ function cfg(n){
 }
 /* expected player power at level n (base upgrades + captains) */
 function PWR(n){const md=Math.min(8,Math.floor(n/8)),cd=n<10?0:n<30?.16:n<60?.22:.4,wl=Math.min(5,Math.round(n/14));return{dm:(1+.15*md)*(1+cd),wl:1+.25*wl}}
-const VERSION='1.20';
+const VERSION='1.21';
 const CTIER=[[1500,.3],[1000,.2],[600,.1],[300,.05]];
 const DIFF={g:1,w:1};
 function zWeights(n){return[['w',10],['r',n>=4?3+n*.04:0],['t',n>=11?.6+n*.012:0],['e',n>=21?.6+n*.008:0],['s',n>=41?.5+n*.008:0],['j',n>=71?1+n*.01:0]]}
@@ -634,7 +634,14 @@ function initAudio(){
  nbuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  const s=AC.createBufferSource();s.buffer=AC.createBuffer(1,1,22050);s.connect(AC.destination);s.start(0);
 }
-['touchstart','touchend','pointerdown','click','keydown'].forEach(e=>addEventListener(e,initAudio,{passive:true,capture:true}));
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+let unEl=null;function unmuteIOS(){try{if(!unEl){const n=4410,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ unEl=document.createElement('audio');unEl.setAttribute('x-webkit-airplay','deny');unEl.preload='auto';unEl.loop=true;unEl.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+ if(unEl.paused)unEl.play().catch(()=>{})}catch(e){}}
+function gest(){unmuteIOS();initAudio()}
+['touchend','click','keydown'].forEach(e=>addEventListener(e,gest,{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&unEl)unEl.pause()});
 addEventListener('pageshow',()=>{if(AC&&AC.state!=='running')AC._dead=1});
 function tone(f,d,o={}){if(!AC)return;const t=(o.t||AC.currentTime)+(o.at||0),os=AC.createOscillator(),g=AC.createGain();
  os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);
