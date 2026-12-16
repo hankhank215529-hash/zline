@@ -388,6 +388,14 @@ img{image-rendering:pixelated}
 .glyph{background:#fff4e0!important;display:grid;place-items:center}
 .mbox .ttl{color:var(--pk)!important;text-shadow:none!important}.mbox .ttl small{color:var(--dim)}
 .rc i{white-space:normal!important;line-height:1.1;display:block;min-height:36px}
+.modal{padding:10px}
+.mbox{position:relative;max-height:100%!important;overflow-y:auto}
+.mbox .in{gap:8px;padding:14px 14px 12px}
+#capd .big{width:min(176px,24vh);height:min(176px,24vh)}
+#capd .stars{font-size:32px;line-height:1}
+#capd .fx{padding:8px 10px}
+.row3{display:flex;gap:10px;width:100%}.row3 .btn{flex:1;min-height:52px;font-size:24px;padding:0 4px}
+.mx{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;background:var(--coral);color:#fff;font:16px PX,sans-serif;z-index:2;box-shadow:var(--pb),0 4px 0 0 #2b1d2e44}
 </style><script>
 {
 const $=id=>document.getElementById(id);
@@ -1398,12 +1406,12 @@ function renderCaps(){
  showScr('caps')}
 let capSel=null;
 function openCap(id){capSel=id;const c=CAPI[id],o=SV.cap[id],R=RAR[c.r];$('capbox').className=`mbox r${c.r}`;
- let h=`<div class="big"><img src="${portrait(c.i)}" alt=""></div><span class="rtag" style="--rc:${R.c};background:${R.c}">${R.n} ${c.r}</span><h2 class="ttl" style="font-size:28px">${c.n}<small style="font-size:17px;opacity:.75">・${c.t}</small></h2>`;
+ let h=`<button class="mx" data-ca="x" aria-label="關閉">✕</button><div class="big"><img src="${portrait(c.i)}" alt=""></div><span class="rtag" style="--rc:${R.c};background:${R.c}">${R.n} ${c.r}</span><h2 class="ttl" style="font-size:28px">${c.n}<small style="font-size:17px;opacity:.75">・${c.t}</small></h2>`;
  if(!o)h+=`<div class="fx">能力：${capDesc(c,1)}<br><span style="color:var(--dim)">1★ → 5★：${capDesc(c,5)}</span></div><div class="lbl">尚未獲得・單一機率 ${(R.p/CAPS.filter(q=>q.r===c.r).length).toFixed(2)}%</div><div class="row2"><button class="btn gold" data-ca="go">去招募</button><button class="btn" data-ca="x">關閉</button></div>`;
  else{const eq=SV.eq.slice(0,slotsOpen()).includes(id),can=o.lv<5&&o.sh>=o.lv;
   h+=`<div class="stars">${stars(o.lv)}</div><div class="fx">目前：<b>${capDesc(c,o.lv)}</b>${o.lv<5?`<br><span style="color:var(--dim)">升到 ${o.lv+1}★：${capDesc(c,o.lv+1)}</span>`:''}</div>`;
   h+=o.lv<5?`<div style="width:100%"><div class="lbl" style="display:flex;justify-content:space-between"><span>碎片（抽到重複會得到）</span><span>${o.sh} / ${o.lv}</span></div><div class="bar2"><i style="width:${Math.min(100,o.sh/o.lv*100)}%"></i></div></div>`:`<div class="lbl">已滿星・再抽到會換成 ${REF[c.r]} 金幣</div>`;
-  h+=`<div class="row2">${o.lv<5?`<button class="btn gold" data-ca="up" ${can?'':'disabled'}>升星</button>`:''}<button class="btn ${eq?'coral':'go'}" data-ca="eq">${eq?'卸下':'出戰'}</button></div><button class="btn" data-ca="x" style="min-height:46px">關閉</button>`}
+  h+=`<div class="row3">${o.lv<5?`<button class="btn gold" data-ca="up" ${can?'':'disabled'}>升星</button>`:''}<button class="btn ${eq?'coral':'go'}" data-ca="eq">${eq?'卸下':'出戰'}</button><button class="btn" data-ca="x">關閉</button></div>`}
  $('capin').innerHTML=h;$('capd').classList.remove('hide')}
 function renderGacha(){$('gbimg').src=portrait(CAPI.undead.i);$('pity').textContent=`再 ${100-SV.pity} 抽必得傳說以上`;
  $('rates').innerHTML=ORD.map(r=>{const R=RAR[r];return`<div class="rt"><span class="rtag" style="background:${R.c}">${R.n}</span><span>${CAPS.filter(c=>c.r===r).map(c=>c.n).join('、')}</span><b>${R.p}%</b></div>`}).join('');showScr('gacha')}
