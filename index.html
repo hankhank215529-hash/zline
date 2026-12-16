@@ -604,7 +604,8 @@ function cfg(n){
 }
 /* expected player power at level n (base upgrades + captains) */
 function PWR(n){const md=Math.min(8,Math.floor(n/8)),cd=n<10?0:n<30?.16:n<60?.22:.4,wl=Math.min(5,Math.round(n/14));return{dm:(1+.15*md)*(1+cd),wl:1+.25*wl}}
-const VERSION='1.29';
+const VERSION='1.30';
+const PITY=50;
 const CTIER=[[1500,.3],[1000,.2],[600,.1],[300,.05]];
 const DIFF={g:1,w:1};
 function zWeights(n){return[['w',10],['r',n>=4?3+n*.04:0],['t',n>=11?.6+n*.012:0],['e',n>=21?.6+n*.008:0],['s',n>=41?.5+n*.008:0],['j',n>=71?1+n*.01:0]]}
@@ -649,7 +650,7 @@ function capFx(){const e={sol:0,dmg:0,rate:0,wall:0,coin:0,gate:0,crate:0,bite:0
  e.bite=Math.min(.6,e.bite);e.slow=Math.min(.35,e.slow);e.crate=Math.min(.6,e.crate);e.sup=Math.min(.6,e.sup);e.crit=Math.min(.4,e.crit);return e}
 function pullOne(minR){
  SV.pity++;SV.pulls++;let r;
- if(SV.pity>=100)r=Math.random()<.6/4?'UR':'SSR';
+ if(SV.pity>=PITY)r=Math.random()<.6/4?'UR':'SSR';
  else{const x=Math.random()*100;r=x<.6?'UR':x<4?'SSR':x<15?'SR':x<45?'R':'N'}
  if(minR&&r==='N')r='R';
  if(r==='SSR'||r==='UR')SV.pity=0;
@@ -1665,7 +1666,7 @@ function openCap(id){capSel=id;const c=CAPI[id],o=SV.cap[id],R=RAR[c.r];$('capbo
 function openGift(){const c=CAPI.drill;capSel='drill';$('capbox').className='mbox rN';
  $('capin').innerHTML=`<div class="gift-h">歡迎加入喵喵防線！</div><div class="big"><img src="${portrait(c.i)}" alt=""></div><span class="rtag" style="background:${RAR.N.c}">${RAR.N.n} N</span><div class="lbl" style="color:#e8434a">🎁 新手禮物：送你一隻隊長貓</div><h2 class="ttl" style="font-size:28px">${c.n}<small style="font-size:17px;opacity:.75">・${c.t}</small></h2><div class="stars">${stars(1)}</div><div class="lbl">牠已經幫你設為出戰隊長，<br>開局會多帶 10 隻小貓！</div><button class="btn go" data-ca="x" style="width:100%">開始冒險</button>`;
  $('capd').classList.remove('hide')}
-function renderGacha(){$('gbimg').src=portrait(CAPI.undead.i);$('pity').innerHTML=`<div class="pt">再 <b>${100-SV.pity}</b> 抽 必得<em>傳說以上</em>！</div><div class="pb"><i style="width:${SV.pity}%"></i></div><div class="pl"><span>保底進度</span><span>${SV.pity} / 100</span></div>`;
+function renderGacha(){$('gbimg').src=portrait(CAPI.undead.i);$('pity').innerHTML=`<div class="pt">再 <b>${Math.max(1,PITY-SV.pity)}</b> 抽 必得<em>傳說以上</em>！</div><div class="pb"><i style="width:${Math.min(100,SV.pity/PITY*100)}%"></i></div><div class="pl"><span>保底進度</span><span>${Math.min(SV.pity,PITY)} / ${PITY}</span></div>`;
  $('gcnt').textContent=CAPS.filter(c=>RAR[c.r].p>0).length;$('rates').innerHTML=ORD.map(r=>{const R=RAR[r],L=CAPS.filter(c=>c.r===r);return`<div class="rgp" style="--cc:${RCC[r]}"><div class="rgh"><span class="rn">${R.n} ${r}</span><i class="ln"></i><b>${R.p}%</b></div><div class="rgi">${L.map(c=>`<button class="ri ${r}${SV.cap[c.id]?' own':''}" data-cap="${c.id}"><div class="fr"><img src="${portrait(c.i)}" alt=""><i></i></div><span>${c.n}</span></button>`).join('')}</div></div>`}).join('');renderShop();showScr('gacha')}
 function renderShop(){$('shop').innerHTML=CAPS.filter(c=>c.shop).map(c=>{const o=SV.cap[c.id],gem=c.shop[0]==='gem',max=o&&o.lv>=5;return`<div class="sh r${c.r}"><button class="shimg" data-cap="${c.id}"><img src="${portrait(c.i)}" alt=""></button><div class="sht"><b>${c.n}・${c.t}</b><span>${o?'★'.repeat(o.lv)+'☆'.repeat(5-o.lv):'尚未擁有'}</span><small>${capDesc(c,o?o.lv:1)}</small></div><button class="btn ${gem?'go':'gold'} shbuy" data-buy="${c.id}" ${max?'disabled':''}>${max?'滿星':`<i class="${gem?'gem':'coin'}"></i>${fmt(c.shop[1])}`}<small>${o?'升 1 星':'購買'}</small></button></div>`}).join('')}
 function buyCap(id){const c=CAPI[id],o=SV.cap[id],gem=c.shop[0]==='gem',have=gem?(SV.gems||0):SV.coins;if(o&&o.lv>=5)return;if(have<c.shop[1]){SFX.deny();toast(gem?'鑽石不夠，過關就能拿到鑽石！':'金幣不夠！');return}
