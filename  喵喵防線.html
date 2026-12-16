@@ -530,7 +530,7 @@ function cfg(n){
 }
 /* expected player power at level n (base upgrades + captains) */
 function PWR(n){const md=Math.min(8,Math.floor(n/8)),cd=n<10?0:n<30?.16:n<60?.22:.4,wl=Math.min(5,Math.round(n/14));return{dm:(1+.15*md)*(1+cd),wl:1+.25*wl}}
-const VERSION='1.06';
+const VERSION='1.07';
 const CTIER=[[1500,.3],[1000,.2],[600,.1],[300,.05]];
 const DIFF={g:1,w:1};
 function zWeights(n){return[['w',10],['r',n>=4?3+n*.04:0],['t',n>=11?.6+n*.012:0],['e',n>=21?.6+n*.008:0],['s',n>=41?.5+n*.008:0],['j',n>=71?1+n*.01:0]]}
@@ -1075,6 +1075,7 @@ function drawM(M,an,bob,sp,em,piv){if(!M.n)return;gl.uniform1f(PM.u.uAn,an);gl.u
 function drawB(Bq,ring,y){if(!Bq.n)return;gl.uniform1f(PB.u.uRing,ring);gl.uniform1f(PB.u.uY,y);gl.bindVertexArray(Bq.vao);gl.bindBuffer(gl.ARRAY_BUFFER,Bq.ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,Bq.id,0,Bq.n*IST);gl.drawArraysInstanced(gl.TRIANGLES,0,6,Bq.n)}
 
 const BTC=['#8a3a3a','#6a4a9a','#8a6a40','#5a626e'].map(hex3),MINIC=hex3('#6f8a5a'),SHC=hex3('#5a2020'),DCC=hex3('#b0584a'),RED=hex3('#e8434a'),GRN=hex3('#3fbf5a'),YEL=hex3('#ffd23a'),BLU=hex3('#8ad0ff'),MINT=hex3('#2fd3ad'),CYN=hex3('#3fd9ff');
+const ELC3=hex3('#a24dff');
 const CYN3=hex3('#7ae8ff');
 const FUR3=['#ffa04a','#ffffff','#b8bec6','#f4dcb4','#4a4a56','#ffc85a','#c8a080'].map(hex3);
 const CAPF3=['#b8bec6','#ffffff','#9aa0a8','#ffffff','#ffa04a','#f4dcb4','#b8bec6','#b8bec6','#3a3a46','#f4dcb4','#ffffff','#ffa04a','#ffffff','#3a3a46','#8a8a94','#9aa0a8'].map(hex3);
@@ -1122,7 +1123,7 @@ function render3D(){
   for(let i=0;i<0;i++){const[x,d]=squadPos(i),X=x*RW,Zw=-d*DZ;const fc=FUR3[(i*5+(i>>2))%FUR3.length];I(MS.sol,X,0,Zw+(firing&&(i+Math.floor(amb*20))&1?.06:0),0,1.25,1.25,1.25,amb*9+i*1.7,fc[0],fc[1],fc[2],0,0);IB(BQ.sh,X,Zw,.32,.24,SHC,.22)}
   const caps=SV.eq.slice(0,slotsOpen()),topD=SQD-.2+ROWMAX[Math.max(1,vis)]*SQDD+.55;
   if(0)caps.forEach((id,i)=>{const c=CAPI[id];if(!c)return;const side=i===0?-1:i===1?1:0,hw=sqHalf(),X=clamp(S.x+side*(hw+.13),-1.05,1.05)*RW,Zw=-(side?SQD:SQD-1.6)*DZ,col=CAPF3[c.i];I(MS.sol,X,0,Zw,0,1.9,1.9,1.9,amb*7+i,col[0],col[1],col[2],0,0);IB(BQ.ring,X,Zw,.75,.55,RAR3[c.r],.9)})}
- if(S)for(const b of B){const len=b.laser?2.4:b.splash?.7:1.2,w=b.laser?.12:b.splash?.22:.085,c=hex3(b.col);I(MS.bul,b.x*RW,.62,-b.d*DZ+len/2,0,w,w,len,0,c[0],c[1],c[2],0,0)}
+ if(S)for(const b of B){const len=b.laser?2.4:b.splash?.7:b.chain?1.5:1.2,w=b.laser?.12:b.splash?.22:b.chain?.16:.085,c=b.chain?ELC3:hex3(b.col);I(b.chain?MS.dbox:MS.bul,b.x*RW,.62,-b.d*DZ+len/2,0,w,w,len,0,c[0],c[1],c[2],0,0)}
  const fc=hex3(C.T.fog);
  gl.viewport(0,0,glc.width,glc.height);gl.clearColor(fc[0],fc[1],fc[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);
  gl.useProgram(PM);gl.uniformMatrix4fv(PM.u.uVP,false,VP);gl.uniform2fv(PM.u.uSh,sh);gl.uniform3fv(PM.u.uL,v3.norm([-.45,.85,.5]));gl.uniform3fv(PM.u.uE,EYE);gl.uniform3fv(PM.u.uFog,fc);
