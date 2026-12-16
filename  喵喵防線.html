@@ -264,6 +264,7 @@ button:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
 </div>
 
 </div>
+<div id="vpm" style="position:fixed;top:0;left:0;width:1px;height:100vh;height:100lvh;visibility:hidden;pointer-events:none"></div>
 <div id="safe" style="position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);visibility:hidden"></div>
 
 <style>
@@ -1068,10 +1069,10 @@ function render3D(){
 
 /* ================= layout ================= */
 let STS=1,STX=0,STY=0;
-function resize(){const vw=innerWidth,vh=innerHeight;W=390;const s=vw/W;H=Math.ceil(vh/s);STS=s;STX=0;STY=0;$('stage').classList.toggle('short',H<760);
+function resize(){const vw=innerWidth,vh0=innerHeight,vm=$('vpm'),vh=Math.max(vh0,vm?vm.offsetHeight:0),extra=vh-vh0;W=390;const s=vw/W;H=Math.ceil(vh/s);STS=s;STX=0;STY=0;$('stage').classList.toggle('short',H<760);
  const st=$('stage');st.style.width=W+'px';st.style.height=H+'px';st.style.transform=`translate(${STX}px,${STY}px) scale(${s})`;
  DPR=Math.min(2.5,(devicePixelRatio||1)*s);cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
- glc.width=Math.round(W*DPR);glc.height=Math.round(H*DPR);{const sf=getComputedStyle($('safe'));SAT=Math.max(0,(parseFloat(sf.paddingTop)||0)-STY)/s;SAB=Math.max(0,(parseFloat(sf.paddingBottom)||0)-STY)/s;const rs=document.documentElement.style;rs.setProperty('--sat',SAT+'px');rs.setProperty('--sab',SAB+'px')}setupCam()}
+ glc.width=Math.round(W*DPR);glc.height=Math.round(H*DPR);{const sf=getComputedStyle($('safe'));SAT=Math.max(0,(parseFloat(sf.paddingTop)||0)-STY)/s;SAB=(Math.max(0,(parseFloat(sf.paddingBottom)||0)-STY)+extra)/s;const rs=document.documentElement.style;rs.setProperty('--sat',SAT+'px');rs.setProperty('--sab',SAB+'px')}setupCam()}
 addEventListener('resize',resize);
 
 /* ================= state ================= */
