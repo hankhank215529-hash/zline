@@ -396,8 +396,9 @@ img{image-rendering:pixelated}
 #capd .fx{padding:8px 10px}
 .row3{display:flex;gap:10px;width:100%}.row3 .btn{flex:1;min-height:52px;font-size:24px;padding:0 4px}
 .mx{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;background:var(--coral);color:#fff;font:16px PX,sans-serif;z-index:2;box-shadow:var(--pb),0 4px 0 0 #2b1d2e44}
-html,body{background:#6fbf55}
 #stage{position:fixed;left:0;top:0;width:390px;height:844px;transform-origin:0 0;overflow:hidden;background:var(--bg)}
+html,body{background:#8fd46f}
+#stage.short #home{gap:6px}#stage.short #home .tip{display:none}#stage.short .logo .ttl{margin-top:0}#stage.short .logo span{margin-top:6px}
 </style><script>
 {
 const $=id=>document.getElementById(id);
@@ -1067,7 +1068,7 @@ function render3D(){
 
 /* ================= layout ================= */
 let STS=1,STX=0,STY=0;
-function resize(){const vw=innerWidth,vh=innerHeight;W=390;H=Math.round(clamp(vh*390/vw,700,900));const s=Math.min(vw/W,vh/H);STS=s;STX=(vw-W*s)/2;STY=(vh-H*s)/2;
+function resize(){const vw=innerWidth,vh=innerHeight;W=390;const s=vw/W;H=Math.ceil(vh/s);STS=s;STX=0;STY=0;$('stage').classList.toggle('short',H<760);
  const st=$('stage');st.style.width=W+'px';st.style.height=H+'px';st.style.transform=`translate(${STX}px,${STY}px) scale(${s})`;
  DPR=Math.min(2.5,(devicePixelRatio||1)*s);cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
  glc.width=Math.round(W*DPR);glc.height=Math.round(H*DPR);{const sf=getComputedStyle($('safe'));SAT=Math.max(0,(parseFloat(sf.paddingTop)||0)-STY)/s;SAB=Math.max(0,(parseFloat(sf.paddingBottom)||0)-STY)/s;const rs=document.documentElement.style;rs.setProperty('--sat',SAT+'px');rs.setProperty('--sab',SAB+'px')}setupCam()}
