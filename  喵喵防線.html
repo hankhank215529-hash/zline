@@ -524,6 +524,27 @@ html{background:linear-gradient(#8fd8ff 50%,#8fd46f 50%)}body{background:transpa
 .ri.UR span{color:#ff3e8e}.ri.SSR span{color:#c8761a}
 .ri{border:0;background:none;padding:0;font:inherit;cursor:pointer;display:block;width:100%}.ri:active{transform:translateY(2px)}
 .capact{width:100%;max-width:480px}.capact .btn{min-height:52px;font-size:20px}.capact .btn.nogem{filter:grayscale(1);opacity:.55}
+
+/* ---- upgraded rarity frames: captain cards / shop / reveal ---- */
+.cc,.shimg,.rc .face{position:relative}
+.cc .in,.shimg,.rc .face .in{position:relative;overflow:hidden}
+.cc.rR,.sh.rR .shimg,.rc .face.rR{box-shadow:var(--pb),inset 0 0 0 1px #d8f0ff,0 6px 0 0 #2b1d2e44}
+.cc.rSR,.sh.rSR .shimg,.rc .face.rSR{padding:4px;background:linear-gradient(135deg,#e6c8ff,#b06ae0 35%,#7a3ab0 65%,#d0a8ff);box-shadow:0 0 0 3px #2b1d2e,0 0 0 5px #e0c0ff,0 0 0 7px #2b1d2e,0 7px 0 2px #2b1d2e44}
+.cc.rSSR,.sh.rSSR .shimg,.rc .face.rSSR{padding:4px;background:linear-gradient(135deg,#fff6b0,#ffc23a 35%,#c8861a 60%,#ffe27a);box-shadow:0 0 0 3px #2b1d2e,0 0 0 5px #ffd23a,0 0 0 7px #2b1d2e,0 0 16px 6px #ffd23a66}
+.cc.rUR,.sh.rUR .shimg,.rc .face.rUR{padding:4px;background:linear-gradient(90deg,#ff6b8a,#ffc23a,#5ad8a0,#4fb8ff,#b06ae0,#ff6b8a);background-size:200% 100%;animation:urb 1.8s linear infinite;box-shadow:0 0 0 3px #2b1d2e,0 0 0 5px #fff,0 0 0 7px #2b1d2e,0 0 20px 8px #ff8ae077}
+.cc.rDIA,.sh.rDIA .shimg{padding:4px;background:linear-gradient(135deg,#e8fbff,#7ad8ff 35%,#2f86e8 60%,#c8f4ff);box-shadow:0 0 0 3px #2b1d2e,0 0 0 5px #bff0ff,0 0 0 7px #2b1d2e,0 0 16px 6px #4fd0ff66}
+.cc.rSR::before,.cc.rSR::after,.cc.rSSR::before,.cc.rSSR::after,.cc.rUR::before,.cc.rUR::after,.cc.rDIA::before,.cc.rDIA::after,
+.sh.rSR .shimg::before,.sh.rSR .shimg::after,.sh.rSSR .shimg::before,.sh.rSSR .shimg::after,.sh.rUR .shimg::before,.sh.rUR .shimg::after,.sh.rDIA .shimg::before,.sh.rDIA .shimg::after{content:'';position:absolute;top:-4px;left:-4px;width:8px;height:8px;background:#fff;z-index:4;box-shadow:0 0 0 2px #2b1d2e}
+.cc.rSR::after,.cc.rSSR::after,.cc.rUR::after,.cc.rDIA::after,.sh.rSR .shimg::after,.sh.rSSR .shimg::after,.sh.rUR .shimg::after,.sh.rDIA .shimg::after{left:auto;right:-4px}
+.cc.rSSR::before,.cc.rSSR::after,.sh.rSSR .shimg::before,.sh.rSSR .shimg::after{background:#fff3a0}
+.cc.rUR::before,.cc.rUR::after,.sh.rUR .shimg::before,.sh.rUR .shimg::after{animation:twk .5s steps(2) infinite}
+.cc.rDIA::before,.cc.rDIA::after,.sh.rDIA .shimg::before,.sh.rDIA .shimg::after{background:#bff0ff;transform:rotate(45deg)}
+.shn{position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffffffa8 48%,transparent 60%);background-size:250% 100%;animation:shine 2.4s steps(12) infinite;pointer-events:none;z-index:3}
+.cc.no .shn{display:none}
+.cc .eqm,.cc .upm{z-index:5}
+.cc.rSR,.cc.rSSR,.cc.rUR,.cc.rDIA{margin:3px}
+.mt .ic.capic{overflow:hidden;padding:0;background:#b06ae0}
+.mt .ic.capic img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;transform:scale(1.45);transform-origin:50% 18%;image-rendering:pixelated}
 </style><script>
 {
 const $=id=>document.getElementById(id);
@@ -605,7 +626,7 @@ function cfg(n){
 }
 /* expected player power at level n (base upgrades + captains) */
 function PWR(n){const md=Math.min(8,Math.floor(n/8)),cd=n<10?0:n<30?.16:n<60?.22:.4,wl=Math.min(5,Math.round(n/14));return{dm:(1+.15*md)*(1+cd),wl:1+.25*wl}}
-const VERSION='1.31';
+const VERSION='1.32';
 const PITY=50;
 const CTIER=[[1500,.3],[1000,.2],[600,.1],[300,.05]];
 const DIFF={g:1,w:1};
@@ -1625,7 +1646,7 @@ function slotHTML(i,ctx2){const open=i<slotsOpen(),id=SV.eq[i],c=CAPI[id];
  if(c&&SV.cap[id])return`<button class="slot" data-slot="${i}" data-ctx="${ctx2}"><div class="pf" style="border-color:${RAR[c.r].c}"><img src="${portrait(c.i)}" alt=""></div><span>${c.n} ${SV.cap[id].lv}★</span></button>`;
  return`<button class="slot" data-a="caps"><div class="pf">＋</div><span>空位</span></button>`}
 function goHome(){PX2.resetCats();scene='home';S=null;Z=[];B=[];O=[];M=[];CP=[];DC=[];TU=[];ambCfg=cfg(Math.max(3,nextLv()));setMusic('menu');renderHome();syncVol();applyVol();showScr('home')}
-function renderHome(){const n=nextLv(),c=cfg(n);$('playlbl').textContent=`出擊・第 ${n} 關`;$('playsub').textContent=`第 ${c.ch+1} 章 ${c.T.n}・Boss：${c.bname}`;
+function renderHome(){try{capIcon()}catch(e){}const n=nextLv(),c=cfg(n);$('playlbl').textContent=`出擊・第 ${n} 關`;$('playsub').textContent=`第 ${c.ch+1} 章 ${c.T.n}・Boss：${c.bname}`;
  $('starsum').textContent=`★${Object.values(SV.lv).reduce((a,b)=>a+b,0)}/300`;$('capsum').textContent=`收集 ${Object.keys(SV.cap).filter(k=>CAPI[k]).length}/${CAPS.length}`;
  $('gbadge').classList.toggle('hide',SV.coins<300);$('hslots').innerHTML=[0,1,2].map(i=>slotHTML(i,'home')).join('')}
 const CHI=[0,2,11,9,10,8,6,15,17,5];
@@ -1648,7 +1669,7 @@ function renderMap(){
   return`<button class="tile${c.chB?' boss':''}${n===nx&&!SV.lv[n]?' cur':''}" data-lv="${n}"><span class="n">${n}</span><i>${'★'.repeat(s)}${'☆'.repeat(3-s)}</i>${c.fin?'<em>最終</em>':c.chB?'<em>章王</em>':c.elite?'<em>精英</em>':''}</button>`}).join('');
  showScr('map');const on=document.querySelector('.tab.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})}
 const ORD=['UR','SSR','SR','R','N'];
-const CGO=['DIA','UR','SSR','SR','R','N'];
+const CGO=['DIA','UR','SSR','SR','R','N'];const SHN=r=>/^(SSR|UR|DIA)$/.test(r)?'<i class="shn"></i>':'';
 function capRank(a,b){return CGO.indexOf(a.r)-CGO.indexOf(b.r)||(SV.cap[b.id].lv-SV.cap[a.id].lv)}
 function upList(){return CAPS.filter(c=>c.r!=='DIA'&&SV.cap[c.id]&&SV.cap[c.id].lv<5&&SV.cap[c.id].sh>=SV.cap[c.id].lv)}
 function autoEq(){const own=CAPS.filter(c=>SV.cap[c.id]).sort(capRank),so=slotsOpen();if(!own.length)return;let pick=own.slice(0,so);
@@ -1664,7 +1685,7 @@ function renderCaps(){
  const GO=['DIA','UR','SSR','SR','R','N'],list=CAPS.slice().sort((a,b)=>(!SV.cap[a.id])-(!SV.cap[b.id])||GO.indexOf(a.r)-GO.indexOf(b.r)||((SV.cap[b.id]||{}).lv||0)-((SV.cap[a.id]||{}).lv||0));
  $('cgrid').innerHTML=list.map(c=>{const o=SV.cap[c.id];if(!o)return`<button class="cc r${c.r} no" data-cap="${c.id}"><div class="in"><img src="${portrait(c.i)}" alt=""><b>${c.n}</b><i>未獲得</i></div></button>`;
   const eq=SV.eq.slice(0,slotsOpen()).includes(c.id),up=c.r!=='DIA'&&o.lv<5&&o.sh>=o.lv&&SV.coins>=upCost(c,o.lv);
-  return`<button class="cc r${c.r}" data-cap="${c.id}"><div class="in"><img src="${portrait(c.i)}" alt=""><b>${c.n}</b><i>${stars(o.lv)}</i><div class="shl">${o.lv>=5?'已滿星':`碎片 ${o.sh}/${o.lv}`}</div><div class="shb"><u style="width:${o.lv>=5?100:Math.min(100,o.sh/o.lv*100)}%"></u></div></div>${eq?'<span class="eqm">出戰</span>':''}${up?'<span class="upm">可升星</span>':''}</button>`}).join('');
+  return`<button class="cc r${c.r}" data-cap="${c.id}"><div class="in">${SHN(c.r)}<img src="${portrait(c.i)}" alt=""><b>${c.n}</b><i>${stars(o.lv)}</i><div class="shl">${o.lv>=5?'已滿星':`碎片 ${o.sh}/${o.lv}`}</div><div class="shb"><u style="width:${o.lv>=5?100:Math.min(100,o.sh/o.lv*100)}%"></u></div></div>${eq?'<span class="eqm">出戰</span>':''}${up?'<span class="upm">可升星</span>':''}</button>`}).join('');
  {const k=upList().length,b=$('aupb');b.textContent=k?`一鍵升星（${k}）`:'一鍵升星';b.classList.toggle('nogem',!k)}
  showScr('caps')}
 let capSel=null;
@@ -1681,7 +1702,7 @@ function openGift(){const c=CAPI.drill;capSel='drill';$('capbox').className='mbo
  $('capd').classList.remove('hide')}
 function renderGacha(){$('gbimg').src=portrait(CAPI.undead.i);$('pity').innerHTML=`<div class="pt">再 <b>${Math.max(1,PITY-SV.pity)}</b> 抽 必得<em>傳說以上</em>！</div><div class="pb"><i style="width:${Math.min(100,SV.pity/PITY*100)}%"></i></div><div class="pl"><span>保底進度</span><span>${Math.min(SV.pity,PITY)} / ${PITY}</span></div>`;
  $('gcnt').textContent=CAPS.filter(c=>RAR[c.r].p>0).length;$('rates').innerHTML=ORD.map(r=>{const R=RAR[r],L=CAPS.filter(c=>c.r===r);return`<div class="rgp" style="--cc:${RCC[r]}"><div class="rgh"><span class="rn">${R.n} ${r}</span><i class="ln"></i><b>${R.p}%</b></div><div class="rgi">${L.map(c=>`<button class="ri ${r}${SV.cap[c.id]?' own':''}" data-cap="${c.id}"><div class="fr"><img src="${portrait(c.i)}" alt=""><i></i></div><span>${c.n}</span></button>`).join('')}</div></div>`}).join('');renderShop();showScr('gacha')}
-function renderShop(){$('shop').innerHTML=CAPS.filter(c=>c.shop).map(c=>{const o=SV.cap[c.id],gem=c.shop[0]==='gem',max=o&&o.lv>=5;return`<div class="sh r${c.r}"><button class="shimg" data-cap="${c.id}"><img src="${portrait(c.i)}" alt=""></button><div class="sht"><b>${c.n}・${c.t}</b><span>${o?'★'.repeat(o.lv)+'☆'.repeat(5-o.lv):'尚未擁有'}</span><small>${capDesc(c,o?o.lv:1)}</small></div><button class="btn ${gem?'go':'gold'} shbuy" data-buy="${c.id}" ${max?'disabled':''}>${max?'滿星':`<i class="${gem?'gem':'coin'}"></i>${fmt(c.shop[1])}`}<small>${o?'升 1 星':'購買'}</small></button></div>`}).join('')}
+function renderShop(){$('shop').innerHTML=CAPS.filter(c=>c.shop).map(c=>{const o=SV.cap[c.id],gem=c.shop[0]==='gem',max=o&&o.lv>=5;return`<div class="sh r${c.r}"><button class="shimg" data-cap="${c.id}">${SHN(c.r)}<img src="${portrait(c.i)}" alt=""></button><div class="sht"><b>${c.n}・${c.t}</b><span>${o?'★'.repeat(o.lv)+'☆'.repeat(5-o.lv):'尚未擁有'}</span><small>${capDesc(c,o?o.lv:1)}</small></div><button class="btn ${gem?'go':'gold'} shbuy" data-buy="${c.id}" ${max?'disabled':''}>${max?'滿星':`<i class="${gem?'gem':'coin'}"></i>${fmt(c.shop[1])}`}<small>${o?'升 1 星':'購買'}</small></button></div>`}).join('')}
 function buyCap(id){const c=CAPI[id],o=SV.cap[id],gem=c.shop[0]==='gem',have=gem?(SV.gems||0):SV.coins;if(o&&o.lv>=5)return;if(have<c.shop[1]){SFX.deny();toast(gem?'鑽石不夠，過關就能拿到鑽石！':'金幣不夠！');return}
  if(gem)SV.gems-=c.shop[1];else SV.coins-=c.shop[1];if(o)o.lv++;else SV.cap[id]={lv:1,sh:0};save();SFX.meow(1.1);SFX.upgrade();toast(o?`${c.n} 升到 ${SV.cap[id].lv}★！`:`獲得 ${c.n}・${c.t}！`);coinsUI();renderShop()}
 function exportSave(){const c='MEOW-'+btoa(unescape(encodeURIComponent(JSON.stringify(SV))));const done=()=>toast('存檔碼已複製，請貼到備忘錄保存');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c).then(done).catch(()=>{$('code').value=c;toast('請長按輸入框複製存檔碼')});else{$('code').value=c;toast('請長按輸入框複製存檔碼')}}
@@ -1714,7 +1735,7 @@ function showReveal(res){const g=$('rgrid'),n=res.length;g.className='rgrid'+(n=
  const ri=r=>ORD.length-1-ORD.indexOf(r);
  RV={res,T:[],end:false,shownR:res.map(({c})=>{const k=ri(c.r);if(k>=2&&Math.random()<.45){const d=k>=3&&Math.random()<.5?2:1;return ORD[ORD.length-1-(k-d)]}return c.r})};
  g.innerHTML=res.map(({c,res:r},i)=>{const tag=r==='new'?'NEW!':r==='dup'?'碎片+1':`金幣+${REF[c.r]}`,sr=RV.shownR[i],k=ri(c.r);
-  return`<div class="rs"><div class="cap c${sr}" style="--cc:${RCC[sr]}"><i></i></div><div class="rc ${c.r==='UR'?'ur':c.r==='SSR'?'hi':c.r==='SR'?'sr':''}"><div class="face r${c.r}"><div class="in"><img src="${portrait(c.i)}" alt=""><b>${c.n}</b><i>${tag}</i></div></div>${k>=2?`<span class="rtag" style="--cc:${RCC[c.r]}">${RAR[c.r].n}</span>`:''}${r==='new'&&k>=2?'<span class="nwb">NEW</span>':''}</div></div>`}).join('');
+  return`<div class="rs"><div class="cap c${sr}" style="--cc:${RCC[sr]}"><i></i></div><div class="rc ${c.r==='UR'?'ur':c.r==='SSR'?'hi':c.r==='SR'?'sr':''}"><div class="face r${c.r}"><div class="in">${SHN(c.r)}<img src="${portrait(c.i)}" alt=""><b>${c.n}</b><i>${tag}</i></div></div>${k>=2?`<span class="rtag" style="--cc:${RCC[c.r]}">${RAR[c.r].n}</span>`:''}${r==='new'&&k>=2?'<span class="nwb">NEW</span>':''}</div></div>`}).join('');
  $('rvsum').textContent='';$('rvok').classList.add('hide');$('rvskip').classList.remove('hide');$('rvt').textContent='扭蛋中…';
  const rv=$('reveal');rv.classList.remove('after','dark','shk');$('rays').className='';$('spot').className='';showScr('reveal');
  machH=0;machT=0;requestAnimationFrame(machLoop);
@@ -1848,7 +1869,8 @@ function menuIcons(){const I={
  caps:[["K.......K","KK.....KK","KOK...KOK","KOOOOOOOK","KOOOOOOOK","KOEOOOEOK","KOOOPOOOK","KOOKOKOOK",".KOOOOOK.","..KKKKK.."],{K:PK,O:'#ffa04a',E:PK,P:'#ff8aa0'}],
  gacha:[["..KKKKK..",".KRRRRRK.","KRWRRRRRK","KRRRRRRRK","KKKKKKKKK","KWWWWWWWK","KWWWWWWWK",".KWWWWWK.","..KKKKK.."],{K:PK,R:'#ff6b8a',W:'#ffffff'}],
  base:[["KKKKKKK..","KGGGGGKK.","KGWGGGGK.","KKKKKKKK.","...KBK...","...KBK...","...KBK...","...KBK...","...KKK..."],{K:PK,G:'#c8d0d8',W:'#ffffff',B:'#b8783a'}]};
- for(const k in I){const b=document.querySelector(`.mt[data-a="${k}"] .ic`);if(b){b.textContent='';b.appendChild(pxIcon(I[k][0],I[k][1],3))}}}
+ for(const k in I){if(k==='caps')continue;const b=document.querySelector(`.mt[data-a="${k}"] .ic`);if(b){b.textContent='';b.appendChild(pxIcon(I[k][0],I[k][1],3))}}capIcon()}
+function capIcon(){const b=document.querySelector('.mt[data-a="caps"] .ic');if(!b)return;const id=SV.eq.find(x=>CAPI[x]&&SV.cap[x])||'drill',src=portrait(CAPI[id].i);if(b.dataset.id===id)return;b.dataset.id=id;b.classList.add('capic');b.innerHTML=`<img src="${src}" alt="">`}
 /* ================= boot ================= */
 $('ver').textContent='版本 '+VERSION;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}buildSprites();PX2.init();initGL();resize();menuIcons();goHome();
 if(!SV.gift){SV.gift=1;let gave=false;if(!SV.cap.drill){SV.cap.drill={lv:1,sh:0};gave=true}if(!SV.eq.length)SV.eq=['drill'];save();renderHome();if(gave)setTimeout(openGift,400)}requestAnimationFrame(loop);
