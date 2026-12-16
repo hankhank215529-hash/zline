@@ -545,7 +545,7 @@ function cfg(n){
 }
 /* expected player power at level n (base upgrades + captains) */
 function PWR(n){const md=Math.min(8,Math.floor(n/8)),cd=n<10?0:n<30?.16:n<60?.22:.4,wl=Math.min(5,Math.round(n/14));return{dm:(1+.15*md)*(1+cd),wl:1+.25*wl}}
-const VERSION='1.22';
+const VERSION='1.23';
 const CTIER=[[1500,.3],[1000,.2],[600,.1],[300,.05]];
 const DIFF={g:1,w:1};
 function zWeights(n){return[['w',10],['r',n>=4?3+n*.04:0],['t',n>=11?.6+n*.012:0],['e',n>=21?.6+n*.008:0],['s',n>=41?.5+n*.008:0],['j',n>=71?1+n*.01:0]]}
@@ -1170,11 +1170,14 @@ function render3D(){
 
 /* ================= layout ================= */
 let STS=1,STX=0,STY=0;
-function resize(){const vw=innerWidth,vh=innerHeight,extra=0;W=[430,390,350,500][SV.sz==null?1:SV.sz]||390;const s=vw/W;H=Math.ceil(vh/s);STS=s;STX=0;STY=0;$('stage').classList.toggle('short',H<760);
+function vpH(){let h=innerHeight;const de=document.documentElement.clientHeight;if(de>h)h=de;if(typeof IS_PWA!=='undefined'&&IS_PWA&&screen&&screen.width&&screen.height){const land=innerWidth>innerHeight,sh=land?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height),sv=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);if(Math.abs(innerWidth-sh)<2&&sv>h)h=sv}return h}
+let rzKey='';function rzCheck(){const sf=getComputedStyle($('safe')),k=innerWidth+'|'+vpH()+'|'+sf.paddingTop+'|'+sf.paddingBottom;if(k!==rzKey)resize()}
+function resize(){const vw=innerWidth,vh=vpH(),extra=0;{const sf=getComputedStyle($('safe'));rzKey=innerWidth+'|'+vh+'|'+sf.paddingTop+'|'+sf.paddingBottom}W=[430,390,350,500][SV.sz==null?1:SV.sz]||390;const s=vw/W;H=Math.ceil(vh/s);STS=s;STX=0;STY=0;$('stage').classList.toggle('short',H<760);
  const st=$('stage');st.style.width=W+'px';st.style.height=H+'px';st.style.transform=`translate(${STX}px,${STY}px) scale(${s})`;
  DPR=Math.min(2.5,(devicePixelRatio||1)*s);cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
  glc.width=Math.round(W*DPR);glc.height=Math.round(H*DPR);{const sf=getComputedStyle($('safe'));SAT=Math.max(0,(parseFloat(sf.paddingTop)||0)-STY)/s;SAB=(Math.max(0,(parseFloat(sf.paddingBottom)||0)-STY)+extra)/s;const rs=document.documentElement.style;rs.setProperty('--sat',SAT+'px');rs.setProperty('--sab',SAB+'px')}setupCam()}
 addEventListener('resize',resize);
+[50,300,800,1500,3000].forEach(t=>setTimeout(rzCheck,t));setInterval(rzCheck,1000);addEventListener('pageshow',()=>setTimeout(rzCheck,60));addEventListener('orientationchange',()=>setTimeout(rzCheck,300));document.addEventListener('visibilitychange',()=>{if(!document.hidden){setTimeout(rzCheck,60);setTimeout(rzCheck,500)}});
 
 /* ================= state ================= */
 let scene='home',S=null,Z=[],B=[],O=[],M=[],P=[],T=[],FX=[],CP=[],DC=[],TU=[],shakeA=0,flashA=0,flashC='#fff',amb=0,ambCfg=null,BID=0,mapCh=0;
