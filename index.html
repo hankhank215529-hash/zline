@@ -545,7 +545,7 @@ function cfg(n){
 }
 /* expected player power at level n (base upgrades + captains) */
 function PWR(n){const md=Math.min(8,Math.floor(n/8)),cd=n<10?0:n<30?.16:n<60?.22:.4,wl=Math.min(5,Math.round(n/14));return{dm:(1+.15*md)*(1+cd),wl:1+.25*wl}}
-const VERSION='1.21';
+const VERSION='1.22';
 const CTIER=[[1500,.3],[1000,.2],[600,.1],[300,.05]];
 const DIFF={g:1,w:1};
 function zWeights(n){return[['w',10],['r',n>=4?3+n*.04:0],['t',n>=11?.6+n*.012:0],['e',n>=21?.6+n*.008:0],['s',n>=41?.5+n*.008:0],['j',n>=71?1+n*.01:0]]}
@@ -639,10 +639,12 @@ let unEl=null;function unmuteIOS(){try{if(!unEl){const n=4410,b=new ArrayBuffer(
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
  unEl=document.createElement('audio');unEl.setAttribute('x-webkit-airplay','deny');unEl.preload='auto';unEl.loop=true;unEl.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
  if(unEl.paused)unEl.play().catch(()=>{})}catch(e){}}
-function gest(){unmuteIOS();initAudio()}
+const IS_PWA=!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
+function killAudio(){if(!AC)return;const A=AC;AC=null;try{A.close()}catch(e){}if(unEl){try{unEl.pause()}catch(e){}}}
+addEventListener('pageshow',e=>{if(e.persisted||IS_PWA)killAudio()});
+function gest(){unmuteIOS();initAudio();if(AC&&AC.state!=='running')AC.resume().catch(()=>{})}
 ['touchend','click','keydown'].forEach(e=>addEventListener(e,gest,{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&unEl)unEl.pause()});
-addEventListener('pageshow',()=>{if(AC&&AC.state!=='running')AC._dead=1});
 function tone(f,d,o={}){if(!AC)return;const t=(o.t||AC.currentTime)+(o.at||0),os=AC.createOscillator(),g=AC.createGain();
  os.type=o.type||'sine';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(o.vol||.2,t+(o.atk||.005));g.gain.exponentialRampToValueAtTime(.0001,t+d);
@@ -1678,7 +1680,7 @@ document.addEventListener('click',e=>{
  else if(b.dataset.lk){deny(b);{const ch=Math.floor((+b.dataset.lk-1)/10);toast(starNeed(ch)&&SV.lv[ch*10]?`還需要 ★${starNeed(ch)}，目前 ★${starsBefore(ch)}`:`先打倒第 ${ch*10} 關的章節 Boss`)}}
  else if(b.dataset.up){const mm=META.find(x=>x.id===b.dataset.up),l=SV.meta[mm.id];if(l<mm.max&&SV.coins>=mm.cost(l)){SV.coins-=mm.cost(l);SV.meta[mm.id]++;save();SFX.upgrade();renderBase()}else deny(b)}
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(AC)AC.suspend().catch(()=>{})}else if(AC)AC.resume().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(AC)AC.suspend().catch(()=>{})}else if(AC){if(IS_PWA)killAudio();else AC.resume().catch(()=>{})}});
 
 /* ---------- pixel title ---------- */
 function pxTitle(){const t='喵喵防線',c=document.createElement('canvas'),x=c.getContext('2d');x.font='16px PX';const w=Math.ceil(x.measureText(t).width)+8,h=26;c.width=w;c.height=h;
