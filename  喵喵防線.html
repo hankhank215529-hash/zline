@@ -484,11 +484,11 @@ const WP=[
  {n:'火箭炮',rate:1,dmg:42,spd:32,pel:1,spr:0,splash:1,col:'#ff6b3a'},
 ];
 const META=[
- {id:'sol',g:'兵',n:'起始兵力',d:l=>`開局 ${10+l*10} 隻小貓`,max:8,cost:l=>Math.round(1200*Math.pow(l+1,1.65)/100)*100},
- {id:'dmg',g:'火',n:'火力訓練',d:l=>`傷害 +${l*15}%`,max:8,cost:l=>Math.round(1500*Math.pow(l+1,1.7)/100)*100},
- {id:'wall',g:'牆',n:'防線工事',d:l=>`防線耐久 +${l*25}%`,max:5,cost:l=>Math.round(1400*Math.pow(l+1,1.65)/100)*100},
+ {id:'sol',g:'兵',n:'起始兵力',d:l=>`開局 ${10+l*10} 隻小貓`,max:8,cost:l=>Math.round(300*Math.pow(l+1,2.3)/100)*100},
+ {id:'dmg',g:'火',n:'火力訓練',d:l=>`傷害 +${l*15}%`,max:8,cost:l=>Math.round(400*Math.pow(l+1,2.3)/100)*100},
+ {id:'wall',g:'牆',n:'防線工事',d:l=>`防線耐久 +${l*25}%`,max:5,cost:l=>Math.round(400*Math.pow(l+1,2.2)/100)*100},
  {id:'gun',g:'槍',n:'起始武器',d:l=>`開局使用${WP[l].n}`,max:2,cost:l=>[20000,60000][l]},
- {id:'coin',g:'金',n:'戰利品',d:l=>`金幣收益 +${l*20}%`,max:4,cost:l=>Math.round(2500*Math.pow(l+1,1.75)/100)*100},
+ {id:'coin',g:'金',n:'戰利品',d:l=>`金幣收益 +${l*20}%`,max:4,cost:l=>Math.round(800*Math.pow(l+1,2.3)/100)*100},
 ];
 const ZT={
  w:{hp:1,spd:2.4,sz:1,wd:1,bite:1,coin:.2},
@@ -531,7 +531,7 @@ function cfg(n){
 }
 /* expected player power at level n (base upgrades + captains) */
 function PWR(n){const md=Math.min(8,Math.floor(n/8)),cd=n<10?0:n<30?.16:n<60?.22:.4,wl=Math.min(5,Math.round(n/14));return{dm:(1+.15*md)*(1+cd),wl:1+.25*wl}}
-const VERSION='1.09';
+const VERSION='1.10';
 const CTIER=[[1500,.3],[1000,.2],[600,.1],[300,.05]];
 const DIFF={g:1,w:1};
 function zWeights(n){return[['w',10],['r',n>=4?3+n*.04:0],['t',n>=11?.6+n*.012:0],['e',n>=21?.6+n*.008:0],['s',n>=41?.5+n*.008:0],['j',n>=71?1+n*.01:0]]}
@@ -1179,7 +1179,7 @@ function nextStage(){S.stg++;S.stT=0;const s=stage();if(!s)return;
 /* ================= spawning ================= */
 function spawnZ(C,lane,type,d,x){
  const t=ZT[type],x0=laneX0(C,lane),w=laneW(C);
- const hp=S?C.ratio*(1+clamp(S.t/C.dur,0,1)*.6)*Math.pow(Math.max(S.sol,5),.92)*30/S.R*t.hp/1.25*S.G*1.44:1e9;
+ const hp=S?C.ratio*(1+clamp(S.t/C.dur,0,1)*.6)*Math.pow(Math.max(S.sol,5),.92)*30/S.R*t.hp/1.25*S.G*1.224:1e9;
  Z.push({type,lane,x:x!==undefined?x:x0+w/2+rand(-1,1)*w*.42,d:d||LEN+rand(0,4),hp,max:hp,spd:t.spd*C.spd*rand(.88,1.12)*(S?1-S.cap.slow:1),sz:t.sz*rand(.94,1.06),
   spr:ri(0,3),yaw:rand(-.25,.25),fl:-1,wob:Math.random()*TAU,stop:type==='s'?rand(9,13):0,spT:rand(1,2.5),jt:rand(2,4),jmp:0,jy:0,lb:-1});
 }
@@ -1204,13 +1204,13 @@ function spawnTick(dt){
    Object.assign(o,{lane:i,x,hw,d:LEN,pul:0});if(C.mov&&Math.random()<.4){o.mv=1;o.base=x;o.amp=laneW(C)*.55;o.ph=rand(0,TAU)}
    O.push(o);S.supT[i]=rand(5.5,7.5)*(k==='s'?.85:1)/(1+S.cap.sup)}
   else if(C.crates){const gs=Math.floor(C.gunSoft),kind=wpick([['gun',S.tier>=WP.length-1?0:S.tier<gs?6:6*Math.pow(.3,S.tier-gs+1)],['med',S.wall<S.wallMax*.8?2:.4],['bomb',1],['tur',C.tur?1.6:0]]);
-   const hp=Math.max(150,dpsNow())*(kind==='gun'?3.2*Math.pow(1.6,S.tier):2.5)*(1-S.cap.crate);O.push({k:'crate',kind,lane:i,x,hw:laneW(C)*.22,d:LEN,hp,max:hp,pul:0});S.supT[i]=rand(6,8.5)*(k==='s'?.85:1)/(1+S.cap.sup)}
+   const hp=Math.max(150,dpsNow())*(kind==='gun'?2.4*Math.pow(1.3,S.tier):2.5)*(1-S.cap.crate);O.push({k:'crate',kind,lane:i,x,hw:laneW(C)*.22,d:LEN,hp,max:hp,pul:0});S.supT[i]=rand(6,8.5)*(k==='s'?.85:1)/(1+S.cap.sup)}
   else S.supT[i]=2});
 }
 function spawnBoss(mini){
  const C=S.C,zl=zLanes(C),cnt=mini?1:C.nb;
  for(let i=0;i<cnt;i++){const lane=zl[i%zl.length],bx=laneC(C,lane)+(cnt>1&&zl.length===1?(i?.2:-.2):0);
-  const hp=(dpsNow()*(mini?3:(C.n>50?8.5:10)*C.bmul)/(cnt>1?1.4:1)+(mini?800:3000))*S.G*1.3;
+  const hp=(dpsNow()*(mini?3:(C.n>50?8.5:10)*C.bmul)/(cnt>1?1.4:1)+(mini?800:3000))*S.G*1.1;
   S.bosses.push({mini,lane,x:bx,d:LEN-1-i*2.5,hp,max:hp,spd:(mini?1:.75)*(1+C.n*.003)*(1-S.cap.slow),sz:mini?1.75:C.bsz*(cnt>1?.9:1),t:(C.bt+i)%4,
    ab:mini?(C.n>=20?[C.ab[0]]:[]):C.ab,cd:{charge:5+i,summon:3+i*1.5,throw:3.5+i,armor:6+i},armor:0,chg:0,warnC:0,atk:0,fl:-1,dead:0,name:mini?'小 Boss':C.bname+(cnt>1?(i?' B':' A'):'')})}
  if(mini){S.banner={a:'小 Boss 出現',b:'擊倒牠才能進入下一波',t:2,red:1};SFX.roar();shake(8)}
