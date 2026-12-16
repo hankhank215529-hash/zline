@@ -490,7 +490,7 @@ const META=[
  {id:'sol',g:'兵',n:'起始兵力',d:l=>`開局 ${10+l*10} 隻小貓`,max:8,cost:l=>Math.round(210*Math.pow(l+1,2.3)/100)*100},
  {id:'dmg',g:'火',n:'火力訓練',d:l=>`傷害 +${l*15}%`,max:8,cost:l=>Math.round(280*Math.pow(l+1,2.3)/100)*100},
  {id:'wall',g:'牆',n:'防線工事',d:l=>`防線耐久 +${l*25}%`,max:5,cost:l=>Math.round(280*Math.pow(l+1,2.2)/100)*100},
- {id:'gun',g:'槍',n:'起始武器',d:l=>`開局使用${WP[l].n}`,max:2,cost:l=>[14000,42000][l]},
+ {id:'gun',g:'槍',n:'起始武器',d:l=>`開局使用${WP[l].n}`,max:2,cost:l=>[20000,60000][l]},
  {id:'coin',g:'金',n:'戰利品',d:l=>`金幣收益 +${l*20}%`,max:4,cost:l=>Math.round(560*Math.pow(l+1,2.3)/100)*100},
 ];
 const ZT={
@@ -534,7 +534,7 @@ function cfg(n){
 }
 /* expected player power at level n (base upgrades + captains) */
 function PWR(n){const md=Math.min(8,Math.floor(n/8)),cd=n<10?0:n<30?.16:n<60?.22:.4,wl=Math.min(5,Math.round(n/14));return{dm:(1+.15*md)*(1+cd),wl:1+.25*wl}}
-const VERSION='1.12';
+const VERSION='1.13';
 const CTIER=[[1500,.3],[1000,.2],[600,.1],[300,.05]];
 const DIFF={g:1,w:1};
 function zWeights(n){return[['w',10],['r',n>=4?3+n*.04:0],['t',n>=11?.6+n*.012:0],['e',n>=21?.6+n*.008:0],['s',n>=41?.5+n*.008:0],['j',n>=71?1+n*.01:0]]}
