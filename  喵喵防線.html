@@ -642,7 +642,7 @@ function cfg(n){
 }
 /* expected player power at level n (base upgrades + captains) */
 function PWR(n){const md=Math.min(8,Math.floor(n/8)),cd=n<10?0:n<30?.16:n<60?.22:.4,wl=Math.min(5,Math.round(n/14));return{dm:(1+.15*md)*(1+cd),wl:1+.25*wl}}
-const VERSION='1.39';
+const VERSION='1.40';
 const PITY=50;
 const CTIER=[[1500,.3],[1000,.2],[600,.1],[300,.05]];
 const DIFF={g:1,w:1};
@@ -657,7 +657,7 @@ const CAPS=[
  {id:'drill',n:'藍巾',t:'號令官',r:'N',v:[10,15,20,25,30],d:v=>`開局士兵 +${v}`,fx:(e,v)=>e.sol+=v},
  {id:'snipe',n:'墨鏡',t:'神射手',r:'N',v:[8,12,16,20,25],d:v=>`傷害 +${v}%`,fx:(e,v)=>e.dmg+=v/100},
  {id:'eng',n:'書呆',t:'工程師',r:'N',v:[15,22,30,40,50],d:v=>`防線耐久 +${v}%`,fx:(e,v)=>e.wall+=v/100},
- {id:'loot',n:'福福',t:'招財貓',r:'N',v:[10,15,20,25,30],d:v=>`金幣收益 +${v}%`,fx:(e,v)=>e.coin+=v/100},
+ {id:'loot',n:'福福',t:'招財貓',r:'N',v:[5,7,10,12,15],d:v=>`每撿到一個補給，多送 ${v} 隻小貓`,fx:(e,v)=>e.pickSol+=v},
  {id:'quick',n:'阿虎',t:'快手',r:'N',v:[6,9,12,16,20],d:v=>`射速 +${v}%`,fx:(e,v)=>e.rate+=v/100},
  {id:'recruit',n:'拿鐵',t:'DJ',r:'R',v:[20,30,40,50,60],d:v=>`數字門、倍率門填充速度 +${v}%`,fx:(e,v)=>e.gate+=v/100},
  {id:'demo',n:'小恐龍',t:'爆破手',r:'R',v:[15,20,25,30,35],d:v=>`箱子、路障、陷阱門耐久 -${v}%`,fx:(e,v)=>e.crate+=v/100},
@@ -670,7 +670,7 @@ const CAPS=[
  {id:'mult',n:'雙倍',t:'魔術師',r:'SSR',v:[25,35,45,55,70],d:v=>`倍率門上限 +1，倍率門填充 +${v}%`,fx:(e,v)=>{e.mulCap+=1;e.mulFill+=v/100}},
  {id:'mad',n:'小惡魔',t:'狂熱者',r:'SSR',v:[5,6.5,8,10,12],d:v=>`戰鬥中每升級一次武器，傷害額外 +${+(+v).toFixed(1)}%（可累加）`,fx:(e,v)=>{e.upDmg+=v/100}},
  {id:'undead',n:'九命',t:'貓王',r:'UR',v:[30,40,50,60,75],d:v=>`全滅時復活一次（回復最高兵力 ${v}%），傷害 +${[20,25,30,35,40][CAPS?0:0]}%`,fx:(e,v,l)=>{e.revive=Math.max(e.revive,v/100);e.dmg+=V5([20,25,30,35,40],l)/100}},
- {id:'king',n:'金冠',t:'國王',r:'UR',shop:['coin',20000],v:[5,7,10,12,15],d:v=>`每撿到一個補給，多送 ${v} 隻小貓`,fx:(e,v)=>e.pickSol+=v},
+ {id:'king',n:'金冠',t:'國王',r:'UR',shop:['coin',20000],v:[10,20,30,40,50],d:v=>`金幣收益 +${v}%`,fx:(e,v)=>e.coin+=v/100},
  {id:'mage',n:'星河',t:'大法師',r:'DIA',shop:['gem',50],v:[8,11,14,17,20],d:v=>`擊殺殭屍時 ${Math.round(v)}% 機率引發星爆，炸傷周圍殭屍`,fx:(e,v)=>e.star+=v/100},
  {id:'demon',n:'夜影',t:'魔王',r:'DIA',shop:['gem',100],v:[2,2.8,3.5,4.2,5],d:v=>`每擊殺 40 隻殭屍，補回 ${+v.toFixed(1)}% 小貓`,fx:(e,v)=>e.vamp+=v/100},
  {id:'queen',n:'烈焰',t:'女王',r:'DIA',shop:['gem',200],v:[10,15,20,25,30],d:v=>`其他出戰隊長效果 +${Math.round(v)}%，每場鑽石 +1`,fx:(e,v)=>{e.gemB+=1}},
