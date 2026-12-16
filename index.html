@@ -642,7 +642,7 @@ function cfg(n){
 }
 /* expected player power at level n (base upgrades + captains) */
 function PWR(n){const md=Math.min(8,Math.floor(n/8)),cd=n<10?0:n<30?.16:n<60?.22:.4,wl=Math.min(5,Math.round(n/14));return{dm:(1+.15*md)*(1+cd),wl:1+.25*wl}}
-const VERSION='1.41';
+const VERSION='1.42';
 const PITY=50;
 const CTIER=[[1500,.3],[1000,.2],[600,.1],[300,.05]];
 const DIFF={g:1,w:1};
@@ -795,21 +795,38 @@ const SFX={
   for(let i=0;i<10;i++)tone([2093,2349,2637,3136,3520][i%5],.25,{type:'triangle',vol:.07,at:.7+i*.07})},
 };
 const mf=m=>440*Math.pow(2,(m-69)/12);
+const NN={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11};
+function mel(str){const T=str.trim().split(/\s+/),out=[];for(let i=0;i<T.length;i++){const t=T[i];if(t==='.'||t==='-'){out.push(null);continue}
+ const m=t.match(/^([A-G]#?)(\d)$/);let L=1;while(T[i+L]==='-')L++;out.push([NN[m[1]]+12*(+m[2]+1),L])}return out}
 const SONG={
- menu:{bpm:76,ch:[[45,52,57,60],[41,48,53,57],[43,50,55,58],[40,47,52,56]],dr:0},
- battle:{bpm:128,ch:[[45,48,52],[45,48,52],[41,45,48],[43,47,50]],dr:1},
- boss:{bpm:150,ch:[[40,43,47],[41,44,48],[40,43,47],[38,42,45]],dr:2},
+ menu:{bpm:116,len:128,ch:[[48,52,55],[45,48,52],[41,45,48],[43,47,50],[48,52,55],[45,48,52],[41,45,48],[43,47,50]],st:'menu',
+  m:mel(`E5 . G5 . C6 - G5 . E5 . G5 . A5 - G5 .  E5 . C5 . E5 - D5 . C5 . A4 . C5 - - .  F5 . A5 . C6 - A5 . F5 . A5 . C6 - D6 .  B5 - - . G5 . D5 . G5 - - . . . . .
+   E5 . G5 . C6 - E6 . D6 . C6 . G5 - . .  A5 . G5 . E5 - C5 . D5 . E5 . A4 - . .  F5 . E5 . F5 . A5 . G5 . F5 . E5 . D5 .  D5 - E5 . F5 - G5 . . . G5 . C6 - - .`)},
+ battle:{bpm:152,len:128,ch:[[43,47,50],[38,42,45],[40,43,47],[36,40,43],[43,47,50],[38,42,45],[36,40,43],[38,42,45]],st:'battle',
+  m:mel(`G5 . B5 . D6 . B5 . G5 . A5 . B5 - A5 .  F#5 . A5 . D6 . A5 . F#5 . E5 . F#5 - D5 .  E5 . G5 . B5 . E6 . D6 . B5 . G5 . B5 .  C6 - B5 . A5 - G5 . E5 . G5 . A5 - - .
+   B5 . B5 . D6 . B5 . G6 - - . D6 . B5 .  A5 . A5 . D6 . A5 . F#6 - - . E6 . D6 .  E6 . D6 . C6 . B5 . A5 . G5 . A5 . B5 .  A5 - - . D6 . . . F#5 . A5 . D6 - - .`)},
+ boss:{bpm:168,len:128,ch:[[45,48,52],[41,45,48],[43,47,50],[40,44,47],[45,48,52],[41,45,48],[38,41,45],[40,44,47]],st:'boss',
+  m:mel(`A5 . A5 . C6 . A5 . E6 . D6 . C6 . B5 .  A5 . F5 . A5 . C6 . F6 - E6 . C6 . A5 .  G5 . B5 . D6 . B5 . G6 - F6 . D6 . B5 .  G#5 - B5 . E6 - D6 . B5 . G#5 . E5 - - .
+   A5 . C6 . E6 . A6 - G6 . E6 . C6 . E6 .  F6 - E6 . C6 . A5 . C6 . F6 . E6 . C6 .  D6 . F6 . A6 - G6 . F6 . D6 . F6 . A6 .  G#6 - - . E6 . B5 . G#5 . B5 . E6 - - .`)},
 };
 const mus={s:null,step:0,next:0};
 function setMusic(n){if(mus.s===n)return;mus.s=n;mus.step=0;if(AC)mus.next=AC.currentTime+.1}
-function mstep(S,s,t,st){const C=S.ch[Math.floor(s/16)%S.ch.length],i=s%16,o={t,dest:musG};
- if(i===0)C.forEach(m=>tone(mf(m+12),st*15,Object.assign({type:'sine',vol:.04,atk:.3},o)));
- if(S.dr){if(i%2===0||(S.dr>1&&i%4===3))tone(mf(C[0]-12),st*.9,Object.assign({type:'sawtooth',vol:.07},o));
-  if(i===0||i===8||(S.dr>1&&(i===6||i===14))||i===10&&S.dr>1)tone(140,.2,Object.assign({to:40,vol:.55},o));
-  if(i===4||i===12)noise(.18,Object.assign({ft:'bandpass',f:1700,vol:.24},o));
-  if(i%2===1)noise(.03,Object.assign({ft:'highpass',f:8000,vol:.06},o));
-  if(i%4===2)tone(mf(C[(s>>2)%3]+24),st*1.2,Object.assign({type:'square',vol:.025},o))}
- else if(i%4===0)tone(mf(C[(i/4)%C.length]+24),st*3,Object.assign({type:'triangle',vol:.05},o))}
+function mstep(S,s,t,st){s=s%(S.len||64);const bar=Math.floor(s/16),C=S.ch[bar%S.ch.length],i=s%16,o={t,dest:musG},K=S.st,A=(x)=>Object.assign(x,o);
+ // lead melody: bright square + soft triangle body
+ const n=S.m[s];if(n){const d=Math.max(st*.9,st*n[1]*.92);tone(mf(n[0]),d,A({type:'square',vol:K==='menu'?.032:.036}));tone(mf(n[0]-12),d,A({type:'triangle',vol:.03}))}
+ // soft pad at bar start
+ if(i===0)C.forEach(m=>tone(mf(m+12),st*15,A({type:'sine',vol:.018,atk:.2})));
+ // bell arpeggio sparkles
+ if(K==='menu'?i%4===2:i%2===1){const a=C[(s>>(K==='menu'?2:1))%3]+(K==='boss'?24:36);tone(mf(a),st*1.4,A({type:'sine',vol:K==='menu'?.022:.016}))}
+ // bouncy bass
+ if(K==='menu'){const bp={0:C[0]-12,4:C[0],8:C[2]-12,12:C[0]};if(bp[i]!==undefined)tone(mf(bp[i]),st*1.6,A({type:'triangle',vol:.13}))}
+ else if(i%2===0){const r=C[0]-12,nn=K==='battle'?(i%4===0?r:r+12):(i%8===6?r+7:r);tone(mf(nn),st*1.2,A({type:'triangle',vol:.14}));if(K==='boss')tone(mf(nn),st*.8,A({type:'square',vol:.018}))}
+ // drums
+ if(K==='menu'){if(i===0||i===10)tone(130,.14,A({to:50,vol:.32}));if(i===4||i===12)noise(.08,A({ft:'bandpass',f:2200,vol:.1}));if(i%2===0&&i%4!==0)noise(.025,A({ft:'highpass',f:9000,vol:.035}))}
+ else{if(i%4===0||(K==='boss'&&(i===7||i===14)))tone(150,.16,A({to:45,vol:.42}));
+  if(i===4||i===12){noise(.1,A({ft:'bandpass',f:1600,vol:.16}));noise(.06,A({ft:'highpass',f:5000,vol:.06}))}
+  if(i%2===1)noise(.03,A({ft:'highpass',f:9000,vol:K==='boss'?.05:.045}));
+  if(K==='boss'&&i===0&&bar%2===0)noise(.5,A({ft:'highpass',f:6000,vol:.05}))}}
 setInterval(()=>{if(!AC||!mus.s||AC.state!=='running')return;const S=SONG[mus.s],st=60/S.bpm/4;
  if(mus.next<AC.currentTime)mus.next=AC.currentTime+.03;while(mus.next<AC.currentTime+.15){mstep(S,mus.step,mus.next,st);mus.step++;mus.next+=st}},30);
 function applyVol(){if(!AC||!master)return;master.gain.value=Math.pow(SV.vol/100,1.3)*1.7;musG.gain.value=(scene==='paused'?.35:1)*.3*SV.mus/100}
@@ -840,7 +857,7 @@ function fbPlay(n,a){if(!FB||SV.vol==0)return;const k=fbKey(n,a),P=FB.s[k];if(!P
  try{el.volume=Math.min(1,SV.vol/80);el.currentTime=0;const pr=el.play();if(pr)pr.catch(()=>{})}catch(e){}}
 async function buildFB(){if(FB||typeof OfflineAudioContext==='undefined')return;const ORIG=SFX._orig,s={},m={};
  for(const[k,fn,d,n]of FBLIST){try{const b=await renderOff(()=>fn(ORIG),d,1.27),u=wavURL(b);s[k]={i:0,e:Array.from({length:n},()=>{const e=new Audio(u);e.preload='auto';return e})}}catch(e){}}
- for(const name of['menu','battle','boss']){try{const S=SONG[name],st=60/S.bpm/4,steps=64,L=steps*st;
+ for(const name of['menu','battle','boss']){try{const S=SONG[name],st=60/S.bpm/4,steps=S.len||64,L=steps*st;
   const b=await renderOff(()=>{for(let i=0;i<steps;i++)mstep(S,i,.02+i*st,st)},L+3,1.27),u=wavURL(b,Math.round(L*22050));const e=new Audio(u);e.loop=true;e.preload='auto';m[name]=e}catch(e){}}
  FB={s,m};FBwarm=true}
 function fbWarm(){if(!FB||!FBwarm)return;FBwarm=false;const all=[];for(const k in FB.s)all.push(...FB.s[k].e);for(const k in FB.m)all.push(FB.m[k]);
