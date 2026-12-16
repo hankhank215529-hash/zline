@@ -455,6 +455,8 @@ html{background:linear-gradient(#8fd8ff 50%,#8fd46f 50%)}body{background:transpa
 #toastd{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);z-index:60;max-width:330px;padding:10px 16px;background:#2b1d2e;color:#fff;font-size:16px;text-align:center;line-height:1.35;box-shadow:0 -3px 0 0 #fff4e0,0 3px 0 0 #fff4e0,-3px 0 0 0 #fff4e0,3px 0 0 0 #fff4e0,0 8px 0 0 #0004;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
 #toastd.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .szsel{display:flex;align-items:center;gap:10px;width:100%;font-size:16px}.szsel>span{flex:none}.szsel>div{flex:1;display:flex;gap:6px}.szsel button{flex:1;font:16px PX,sans-serif;padding:7px 0;border:0;background:#fff;color:var(--pk);box-shadow:var(--pb)}.szsel button.on{background:#ffc93c}
+.scr>.ttl{color:#3a2438!important;-webkit-text-stroke:0!important;text-shadow:0 3px 0 #e9cdbd!important}
+#caps .panel .lbl{color:#4a3448!important}
 </style><script>
 {
 const $=id=>document.getElementById(id);
@@ -536,7 +538,7 @@ function cfg(n){
 }
 /* expected player power at level n (base upgrades + captains) */
 function PWR(n){const md=Math.min(8,Math.floor(n/8)),cd=n<10?0:n<30?.16:n<60?.22:.4,wl=Math.min(5,Math.round(n/14));return{dm:(1+.15*md)*(1+cd),wl:1+.25*wl}}
-const VERSION='1.16';
+const VERSION='1.17';
 const CTIER=[[1500,.3],[1000,.2],[600,.1],[300,.05]];
 const DIFF={g:1,w:1};
 function zWeights(n){return[['w',10],['r',n>=4?3+n*.04:0],['t',n>=11?.6+n*.012:0],['e',n>=21?.6+n*.008:0],['s',n>=41?.5+n*.008:0],['j',n>=71?1+n*.01:0]]}
@@ -1512,7 +1514,7 @@ function renderMap(){
 const ORD=['UR','SSR','SR','R','N'];
 function renderCaps(){
  $('eqrow').innerHTML=[0,1,2].map(i=>slotHTML(i,'caps')).join('');
- const GO=['DIA','UR','SSR','SR','R','N'],list=CAPS.slice().sort((a,b)=>GO.indexOf(a.r)-GO.indexOf(b.r));
+ const GO=['DIA','UR','SSR','SR','R','N'],list=CAPS.slice().sort((a,b)=>(!SV.cap[a.id])-(!SV.cap[b.id])||GO.indexOf(a.r)-GO.indexOf(b.r)||((SV.cap[b.id]||{}).lv||0)-((SV.cap[a.id]||{}).lv||0));
  $('cgrid').innerHTML=list.map(c=>{const o=SV.cap[c.id];if(!o)return`<button class="cc r${c.r} no" data-cap="${c.id}"><div class="in"><img src="${portrait(c.i)}" alt=""><b>${c.n}</b><i>未獲得</i></div></button>`;
   const eq=SV.eq.slice(0,slotsOpen()).includes(c.id),up=c.r!=='DIA'&&o.lv<5&&o.sh>=o.lv&&SV.coins>=upCost(c,o.lv);
   return`<button class="cc r${c.r}" data-cap="${c.id}"><div class="in"><img src="${portrait(c.i)}" alt=""><b>${c.n}</b><i>${stars(o.lv)}</i><div class="shl">${o.lv>=5?'已滿星':`碎片 ${o.sh}/${o.lv}`}</div><div class="shb"><u style="width:${o.lv>=5?100:Math.min(100,o.sh/o.lv*100)}%"></u></div></div>${eq?'<span class="eqm">出戰</span>':''}${up?'<span class="upm">可升星</span>':''}</button>`}).join('');
