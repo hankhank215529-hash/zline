@@ -784,7 +784,7 @@ function cfg(n){
 }
 /* expected player power at level n (base upgrades + captains) */
 function PWR(n){const md=Math.min(8,Math.floor(n/8)),cd=n<10?0:n<30?.16:n<60?.22:.4,wl=Math.min(5,Math.round(n/14));return{dm:(1+.15*md)*(1+cd),wl:1+.25*wl}}
-const VERSION='1.60';
+const VERSION='1.61';
 const PITY=50;
 const CTIER=[[1500,.3],[1000,.2],[600,.1],[300,.05]];
 const DIFF={g:1,w:1};
@@ -1839,7 +1839,7 @@ function hitZ(z,dmg){if(z.dead)return;z.hp-=dmg;if(z.fl<-.06)z.fl=.05;if(z.hp<=0
 function killZ(z){if(z.type==='p'&&!z.dead){const zz=z;setTimeout(()=>{if(!S||S.phase==='lose')return;for(let i=0;i<3;i++)spawnZ(S.C,zz.lane,'q',Math.max(1,zz.d+rand(-.2,.8)),clamp(zz.x+(i-1)*.07+rand(-.02,.02),-.95,.95))},0);if(!S.splSeen){S.splSeen=1;S.banner={a:'分裂殭屍！',b:'打倒後會分裂成小殭屍',t:1.8,red:1}}burst(px(z.x,z.d),py(z.d),'#e08ae8',12,220,4)}
  z.dead=1;const t=ZT[z.type],s=sc(z.d),X=px(z.x,z.d),Y=py(z.d)-U*.6*s*z.sz;
  if(P.length<240){const zc=ZPAL[z.type].G;burst(X,Y,zc,4,110,3,260);burst(X,Y,'#fff4e8',2,90,2,200);if(Math.random()<.4)burst(X,Y,ZPAL[z.type].B||'#ff9a3a',2,90,3,260)}
- if(S){S.combo=S.comboT>0?S.combo+1:1;S.comboT=.7;if(S.combo%100===0)try{comboPop(S.combo)}catch(e){}if(S.combo>(S.maxCombo||0)){S.maxCombo=S.combo;const t=CTIER.find(t=>S.combo===t[0]);if(t){ftxt(W/2,H*.36,`連擊加成 +${Math.round(t[1]*100)}%！`,'#ffd23a',32,1.2);SFX.upgrade();if(t[0]===1500)ftxt(W/2,H*.42,'達成 1500 連擊・鑽石 +1','#7ae8ff',16,1.4)}}if(S.combo%100===0){ftxt(W/2,H*.3,S.combo+' 連擊！','#ffd23a',32,.6);SFX.upgrade()}if(Math.random()<.05)ftxt(X+rand(-8,8),Y-6,fmt(z.max),'#fff',16,.5)}
+ if(S){S.combo=S.comboT>0?S.combo+1:1;S.comboT=.7;if(S.combo%100===0)try{comboPop(S.combo)}catch(e){}if(S.combo>(S.maxCombo||0)){S.maxCombo=S.combo;const t=CTIER.find(t=>S.combo===t[0]);if(t){ftxt(W/2,H*.36,`連擊加成 +${Math.round(t[1]*100)}%！`,'#ffd23a',32,1.2);SFX.upgrade();if(t[0]===1500)ftxt(W/2,H*.42,'達成 1500 連擊・鑽石 +1','#7ae8ff',16,1.4)}}if(Math.random()<.05)ftxt(X+rand(-8,8),Y-6,fmt(z.max),'#fff',16,.5)}
  SFX.squish();S.kills++;S.coins+=t.coin;if(!S.ultOn){S.ult=Math.min(1,(S.ult||0)+1/ULTK);if(S.ult>=1&&!S.ultRdy){S.ultRdy=1;try{ultReady()}catch(e){}}}
  if(S){
   if(S.cap.vamp){S.vampK++;if(S.vampK>=40){S.vampK=0;const a=Math.max(1,Math.round(S.sol*S.cap.vamp));S.sol=Math.min(9999,S.sol+a);ftxt(px(S.x,SQD),py(SQD)-50,'+'+a,'#c08aff',16,.8)}}
