@@ -784,7 +784,7 @@ function cfg(n){
 }
 /* expected player power at level n (base upgrades + captains) */
 function PWR(n){const md=Math.min(8,Math.floor(n/8)),cd=n<10?0:n<30?.16:n<60?.22:.4,wl=Math.min(5,Math.round(n/14));return{dm:(1+.15*md)*(1+cd),wl:1+.25*wl}}
-const VERSION='1.59';
+const VERSION='1.60';
 const PITY=50;
 const CTIER=[[1500,.3],[1000,.2],[600,.1],[300,.05]];
 const DIFF={g:1,w:1};
@@ -2067,7 +2067,7 @@ function tint(){let t,b;const vis=id=>{const e=$(id);return e&&!e.classList.cont
  const k=t+b;if(k===tintK)return;tintK=k;const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t);
  document.documentElement.style.background=`linear-gradient(${t} 50%,${b} 50%)`;document.body.style.background='transparent'}
 /* ---------- daily missions ---------- */
-const DPOOL=[{id:'win',t:'完成 3 場勝利',n:3,g:1},{id:'kill',t:'擊倒 800 隻殭屍',n:800,g:1},{id:'combo',t:'單場連擊達到 300',n:300,g:1,max:1},{id:'pull',t:'招募 1 次隊長',n:1,g:1},{id:'star3',t:'拿到 1 次三星',n:1,g:1},{id:'boss',t:'打倒 2 隻大 Boss',n:2,g:1}];
+const DCOIN=500;const DPOOL=[{id:'win',t:'完成 3 場勝利',n:3,g:1},{id:'kill',t:'擊倒 800 隻殭屍',n:800,g:1},{id:'combo',t:'單場連擊達到 300',n:300,g:1,max:1},{id:'pull',t:'招募 1 次隊長',n:1,g:1},{id:'star3',t:'拿到 1 次三星',n:1,g:1},{id:'boss',t:'打倒 2 隻大 Boss',n:2,g:1}];
 const DQ=id=>DPOOL.find(q=>q.id===id);
 function dToday(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function dGet(){const k=dToday();if(!SV.daily||SV.daily.d!==k){let h=7;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;const pick=[];let g=0;while(pick.length<3&&g++<200){h=(Math.imul(h,1103515245)+12345)>>>0;const id=DPOOL[(h>>>8)%DPOOL.length].id;if(!pick.includes(id))pick.push(id)}SV.daily={d:k,q:pick,p:{},c:{},b:0};save()}return SV.daily}
@@ -2075,12 +2075,12 @@ function dInc(id,v,isMax){const D=dGet();if(!D.q.includes(id)||!v)return;D.p[id]
 function dReady(){const D=dGet();return D.q.some(id=>!D.c[id]&&(D.p[id]||0)>=DQ(id).n)||(!D.b&&D.q.every(id=>D.c[id]))}
 function dBadge(){const e=$('dbadge');if(e)e.classList.toggle('hide',!dReady())}
 function openDaily(){const D=dGet(),all=D.q.every(id=>D.c[id]);
- $('dailyin').innerHTML=`<h2 class="ttl" style="font-size:30px">每日任務</h2><div class="dsub">每天 0 點更新・完成就能領鑽石</div>`+D.q.map(id=>{const q=DQ(id),p=Math.min(q.n,D.p[id]||0),ok=p>=q.n,c=D.c[id];
-  return`<div class="dq${c?' done':''}"><div class="dt"><b>${q.t}</b><small>${fmt(p)} / ${fmt(q.n)}</small><div class="pb2"><i style="width:${p/q.n*100}%"></i></div></div>${c?'<button class="btn" disabled>已領取</button>':`<button class="btn ${ok?'go':'nogem'}" data-a="dclaim" data-q="${id}"${ok?'':' disabled'}><i class="gem"></i> ${q.g}</button>`}</div>`}).join('')
- +`<div class="dq bonus${D.b?' done':''}"><div class="dt"><b>全部完成獎勵</b><small>完成上面 3 個任務</small></div>${D.b?'<button class="btn" disabled>已領取</button>':`<button class="btn ${all?'go':'nogem'}" data-a="dclaim" data-q="all"${all?'':' disabled'}><i class="gem"></i> 2</button>`}</div><button class="btn" data-a="dclose">關閉</button>`;
+ $('dailyin').innerHTML=`<h2 class="ttl" style="font-size:30px">每日任務</h2><div class="dsub">每天 0 點更新・完成領金幣・全部完成再拿鑽石</div>`+D.q.map(id=>{const q=DQ(id),p=Math.min(q.n,D.p[id]||0),ok=p>=q.n,c=D.c[id];
+  return`<div class="dq${c?' done':''}"><div class="dt"><b>${q.t}</b><small>${fmt(p)} / ${fmt(q.n)}</small><div class="pb2"><i style="width:${p/q.n*100}%"></i></div></div>${c?'<button class="btn" disabled>已領取</button>':`<button class="btn ${ok?'go':'nogem'}" data-a="dclaim" data-q="${id}"${ok?'':' disabled'}><i class="coin"></i> ${DCOIN}</button>`}</div>`}).join('')
+ +`<div class="dq bonus${D.b?' done':''}"><div class="dt"><b>全部完成獎勵</b><small>完成上面 3 個任務</small></div>${D.b?'<button class="btn" disabled>已領取</button>':`<button class="btn ${all?'go':'nogem'}" data-a="dclaim" data-q="all"${all?'':' disabled'}><i class="gem"></i> 3</button>`}</div><button class="btn" data-a="dclose">關閉</button>`;
  $('dailyd').classList.remove('hide')}
-function dClaim(id){const D=dGet();let g=0;if(id==='all'){if(D.b||!D.q.every(x=>D.c[x]))return;D.b=1;g=2}else{const q=DQ(id);if(!q||D.c[id]||(D.p[id]||0)<q.n)return;D.c[id]=1;g=q.g}
- SV.gems=(SV.gems||0)+g;save();coinsUI();SFX.daily();toast(`領取成功！鑽石 +${g}`);openDaily();dBadge()}
+function dClaim(id){const D=dGet();let g=0;if(id==='all'){if(D.b||!D.q.every(x=>D.c[x]))return;D.b=1;g=3;SV.gems=(SV.gems||0)+g;save();coinsUI();SFX.daily();toast(`領取成功！鑽石 +${g}`)}else{const q=DQ(id);if(!q||D.c[id]||(D.p[id]||0)<q.n)return;D.c[id]=1;SV.coins=(SV.coins||0)+DCOIN;save();coinsUI();SFX.daily();toast(`領取成功！金幣 +${fmt(DCOIN)}`)}
+ openDaily();dBadge()}
 /* ---------- tutorial (level 1, first time) ---------- */
 let TUT=null;
 function tutShow(txt,hand){const e=$('tuth');e.querySelector('b').textContent=txt;e.querySelector('.hand').style.display=hand?'':'none';e.classList.remove('hide');e.style.animation='none';void e.offsetWidth;e.style.animation=''}
