@@ -1,0 +1,5 @@
+<!DOCTYPE html><meta charset="utf-8"><body>sending...<script>
+(async()=>{const out=[];for(const n of ['battle','home']){const r=await fetch(n+'.png?t='+Date.now());out.push({n,b:await r.arrayBuffer()})}
+const tgt=window.opener;if(!tgt){document.body.textContent='no opener';return}
+tgt.postMessage({zlref:out},'*');document.body.textContent='sent';setTimeout(()=>window.close(),800)})();
+</script>
