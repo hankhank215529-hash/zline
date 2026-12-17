@@ -1,0 +1,6 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font:20px sans-serif;padding:20px">
+<button id="b1" style="font-size:24px;padding:16px">複製對戰截圖</button><br><br><button id="b2" style="font-size:24px;padding:16px">複製主畫面截圖</button><p id="s">-</p>
+<script>
+async function cp(n){try{const r=await fetch(n+'.png?t='+Date.now());const b=await r.blob();await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);document.getElementById('s').textContent='copied '+n+' '+b.size}catch(e){document.getElementById('s').textContent='err '+e}}
+b1.onclick=()=>cp('battle');b2.onclick=()=>cp('home');
+</script>
