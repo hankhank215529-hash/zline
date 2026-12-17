@@ -770,7 +770,7 @@ function cfg(n){
 }
 /* expected player power at level n (base upgrades + captains) */
 function PWR(n){const md=Math.min(8,Math.floor(n/8)),cd=n<10?0:n<30?.16:n<60?.22:.4,wl=Math.min(5,Math.round(n/14));return{dm:(1+.15*md)*(1+cd),wl:1+.25*wl}}
-const VERSION='1.53';
+const VERSION='1.54';
 const PITY=50;
 const CTIER=[[1500,.3],[1000,.2],[600,.1],[300,.05]];
 const DIFF={g:1,w:1};
@@ -1505,9 +1505,10 @@ const SPR=(()=>{const L={},ready={};
  const MAPK={w:'z',r:'q',t:'t',e:'e',s:'s',j:'j',c:'c',p:'p',q:'q'};
  // draw one walking billboard: (X,Y)=ground point on screen, h=screen height
  function puppet(k,X,Y,h,ph,o){const im=L[k];if(!ready[k]||h<3)return;const w=h*im.width/im.height,bob=Math.abs(Math.sin(ph))*h*.045,tl=Math.sin(ph)*.07*(o.tilt??1),sq=1+Math.abs(Math.cos(ph))*.03;
-  ctx.save();ctx.translate(X,Y-(o.lift||0));if(o.rot)ctx.rotate(o.rot);ctx.globalAlpha=o.a??1;
-  // shadow
-  ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(0,0,w*.36,h*.07,0,0,TAU);ctx.fill();
+  const al=o.a??1;
+  if((h<26||Q.lo>=2)&&!o.rot){ // far & small: one image, no transforms
+   ctx.globalAlpha=al;ctx.drawImage(im,X-w/2,Y-(o.lift||0)-h-bob,w,h);if(o.flash>0){ctx.globalAlpha=al*Math.min(1,o.flash);ctx.drawImage(L[k+o.fc],X-w/2,Y-(o.lift||0)-h-bob,w,h)}ctx.globalAlpha=1;return}
+  ctx.save();ctx.translate(X,Y-(o.lift||0));if(o.rot)ctx.rotate(o.rot);ctx.globalAlpha=al;
   ctx.rotate(tl);ctx.scale(1/sq,sq);const ih=im.height,iw=im.width,cut=.74,legY=ih*cut,lh=ih-legY;
   const draw=(src)=>{ // body
    ctx.drawImage(src,0,0,iw,legY,-w/2,-h-bob,w,h*cut);
@@ -1518,8 +1519,10 @@ const SPR=(()=>{const L={},ready={};
   ctx.restore()}
  function zH(sz,d,wh){const g=P3(0,d,0),t=P3(0,d,wh*sz);return g[1]-t[1]}
  function zombies(){if(!S)return;const arr=[];for(const z of Z)if(!z.dead)arr.push(z);for(const c of CP)arr.push(c);for(const bo of S.bosses)if(!bo.dead)arr.push(bo);arr.sort((a,b)=>b.d-a.d);
-  const frz=S.frz>0;
-  for(const z of arr){const isB=z.max!==undefined&&z.mini!==undefined,isC=z.t!==undefined&&z.type!==undefined&&!isB&&CP.includes(z);
+  const frz=S.frz>0,CPS=new Set(CP);
+  // all shadows in one path
+  ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();for(const z of arr){if(CPS.has(z))continue;const g=P3(z.x,z.d,0),hh=zH(z.sz||1,z.d,1.4),ww=hh*.62;ctx.moveTo(g[0]+ww*.36,g[1]);ctx.ellipse(g[0],g[1],ww*.36,hh*.07,0,0,TAU)}ctx.fill();
+  for(const z of arr){const isC=CPS.has(z),isB=!isC&&z.max!==undefined&&z.mini!==undefined;
    const g=P3(z.x,z.d,0);let k,h;
    if(isB){k=z.mini?'mini':['boss','b1','b2','b3'][z.t%4];h=zH(z.sz,z.d,1.55)}else{k=MAPK[z.type]||'z';h=zH(z.sz,z.d,k==='t'?1.35:k==='q'?1.2:1.5)}
    const fade=clamp((LEN+4-z.d)/4,0,1);
@@ -1534,18 +1537,21 @@ const SPR=(()=>{const L={},ready={};
   const off=(S?S.decoOff||0:amb*2.4*DZ*.6);
   const yTop=Math.max(0,py(LEN+6)),yBot=H;let prevD=null,prevY=null;
   X.imageSmoothingEnabled=false;
-  for(let y=yBot;y>=yTop-2;y-=3){let lo=SQD-6,hi=LEN+8;for(let i=0;i<22;i++){const m=(lo+hi)/2;if(py(m)>y)lo=m;else hi=m}const d=(lo+hi)/2;
-   if(prevD!==null){const d0=prevD,d1=d,y0=prevY,y1=y;const v0=((d0*DZ+off)*k)%th,v1=((d1*DZ+off)*k)%th;let a=th-((v0+th)%th),b=th-((v1+th)%th);if(b>a)b=0;const sh=Math.max(1,a-b);
-    const al=clamp((LEN+6-d)/5,0,1);X.globalAlpha=al;
+  for(const[d0,d1,y0,y1]of slices()){{const v0=((d0*DZ+off)*k)%th,v1=((d1*DZ+off)*k)%th;let a=th-((v0+th)%th),b=th-((v1+th)%th);if(b>a)b=0;const sh=Math.max(1,a-b);
+    const al=clamp((LEN+6-d1)/5,0,1);X.globalAlpha=al;
     for(const s of[-1,1]){const xin=px(s*EDGE,(d0+d1)/2),xout=px(s*(EDGE+WW),(d0+d1)/2);const xl=Math.min(xin,xout),wd=Math.abs(xin-xout);
-     X.drawImage(s<0?side:(sideR||side),0,b,tw,sh,xl,y1,wd,y0-y1+1)}}
-   prevD=d;prevY=y}
+     X.drawImage(s<0?side:(sideR||side),0,b,tw,sh,xl,y1,wd,y0-y1+1)}}}
   X.globalAlpha=1}
+ // ---------- adaptive quality: drop detail automatically when frames are slow ----------
+ const Q={lo:0,acc:0,n:0,last:0};
+ function qTick(){const t=performance.now();if(Q.last){const dt=t-Q.last;if(dt<200){Q.acc+=dt;Q.n++}}Q.last=t;
+  if(Q.n>=90){const avg=Q.acc/Q.n;Q.acc=0;Q.n=0;if(avg>22&&Q.lo<2){Q.lo++;applyQ()}}}
+ function applyQ(){window.BGLO=Q.lo>0;const bg=$('bg'),BD=Q.lo?1:Math.min(DPR,1.5);if(window.BGD!==BD){window.BGD=BD;bg.width=Math.round(W*BD);bg.height=Math.round(H*BD)}SLC=null}
  // ---------- background canvas: sky, ground, textured road, lanes, scenery ----------
  const ROADS={};function getRoad(ch){const key=ZSPR['road'+ch]?'road'+ch:null;if(!key)return null;if(!ROADS[key]){const im=new Image();im.src=ZSPR[key];ROADS[key]=im}const im=ROADS[key];return im.complete&&im.width?im:null}
  const bgc=$('bg'),B2=bgc.getContext('2d');
- function slices(){const out=[],yTop=Math.max(0,py(LEN+6));let pd=null,pyy=null;for(let y=H;y>=yTop-2;y-=3){let lo=SQD-6,hi=LEN+8;for(let i=0;i<22;i++){const m=(lo+hi)/2;if(py(m)>y)lo=m;else hi=m}const d=(lo+hi)/2;if(pd!==null)out.push([pd,d,pyy,y]);pd=d;pyy=y}return out}
- function background(){const X=B2;X.save();X.setTransform(DPR,0,0,DPR,0,0);X.clearRect(0,0,W,H);
+ let SLC=null,SLK='';function slices(){const key=W+'x'+H+':'+py(0).toFixed(2)+':'+py(10).toFixed(2);if(SLC&&SLK===key)return SLC;SLK=key;const out=[],yTop=Math.max(0,py(LEN+6));let pd=null,pyy=null;for(let y=H;y>=yTop-2;y-=(Q.lo?(y>H*.55?8:4):(y>H*.55?5:3))){let lo=SQD-6,hi=LEN+8;for(let i=0;i<22;i++){const m=(lo+hi)/2;if(py(m)>y)lo=m;else hi=m}const d=(lo+hi)/2;if(pd!==null)out.push([pd,d,pyy,y]);pd=d;pyy=y}SLC=out;return out}
+ function background(){qTick();const X=B2;X.save();const BD=window.BGD||1;X.setTransform(BD,0,0,BD,0,0);X.clearRect(0,0,W,H);
   const C=S?S.C:(ambCfg||cfg(3)),T=C.T,hy=py(LEN+6);
   const sk=X.createLinearGradient(0,0,0,hy+4);sk.addColorStop(0,T.fog);sk.addColorStop(1,T.gnd);X.fillStyle=sk;X.fillRect(0,0,W,hy+4);
   X.fillStyle=T.gnd;X.fillRect(0,hy,W,H-hy);
@@ -1588,10 +1594,10 @@ const SPR=(()=>{const L={},ready={};
   const cg=x.createLinearGradient(0,hy,0,hy+h*.45);cg.addColorStop(0,'#ffffffff');cg.addColorStop(1,'#ffffff00');x.fillStyle=cg;x.fillRect(w/2-hr*.35,hy,hr*.7,h*.45);
   x.fillStyle='#fff';x.beginPath();x.arc(w/2,hy,hr*.75,0,TAU);x.fill();
   GL_[key]={c,hy:hy/h,ar:h/w};return GL_[key]}
- function bullets(){if(!S)return;ctx.save();ctx.globalCompositeOperation='lighter';
-  for(const b of B){const kind=b.laser?'l':b.splash?'s':'n',col=b.chain?'#c07aff':b.col||'#ffd23a',g=glow(col,kind),hh=.62,p0=P3(b.x,b.d,hh),s=sc(b.d);
+ function bullets(){if(!S)return;ctx.save();
+  const cap=Q.lo?100:180,step=B.length>cap?Math.ceil(B.length/cap):1;for(let bi=0;bi<B.length;bi+=step){const b=B[bi];const kind=b.laser?'l':b.splash?'s':'n',col=b.chain?'#c07aff':b.col||'#ffd23a',g=glow(col,kind),hh=.62,p0=P3(b.x,b.d,hh),s=sc(b.d);
    const bw=(b.laser?16:b.splash?30:15)*s*1.3,bh=bw*g.ar*(b.laser?1.4:1);ctx.drawImage(g.c,p0[0]-bw/2,p0[1]-bh*g.hy,bw,bh);
-   if(b.chain&&Math.random()<.5){ctx.strokeStyle='#e6c8ff';ctx.lineWidth=1.2;ctx.beginPath();let X=p0[0],Y=p0[1];ctx.moveTo(X,Y);for(let k=0;k<3;k++){X+=rand(-6,6)*s;Y+=rand(2,7)*s;ctx.lineTo(X,Y)}ctx.stroke()}}
+   if(b.chain&&Math.random()<.25){ctx.strokeStyle='#e6c8ff';ctx.lineWidth=1.2;ctx.beginPath();let X=p0[0],Y=p0[1];ctx.moveTo(X,Y);for(let k=0;k<3;k++){X+=rand(-6,6)*s;Y+=rand(2,7)*s;ctx.lineTo(X,Y)}ctx.stroke()}}
   ctx.restore()}
  const CATS=[];for(let i=0;i<8;i++){const im=new Image();im.src=ZSPR['cat'+i];CATS.push(im)}
  function cat(i){const im=CATS[i%8];return im.complete&&im.width?im:null}
@@ -1699,7 +1705,7 @@ function vpH(){let h=innerHeight;const de=document.documentElement.clientHeight;
 let rzKey='';function rzCheck(){const sf=getComputedStyle($('safe')),k=innerWidth+'|'+vpH()+'|'+sf.paddingTop+'|'+sf.paddingBottom;if(k!==rzKey)resize()}
 function resize(){const vw=innerWidth,vh=vpH(),extra=0;{const sf=getComputedStyle($('safe'));rzKey=innerWidth+'|'+vh+'|'+sf.paddingTop+'|'+sf.paddingBottom}W=[430,390,350,500][SV.sz==null?1:SV.sz]||390;const s=vw/W;H=Math.ceil(vh/s);STS=s;STX=0;STY=0;$('stage').classList.toggle('short',H<760);
  const st=$('stage');st.style.width=W+'px';st.style.height=H+'px';st.style.transform=`translate(${STX}px,${STY}px) scale(${s})`;
- DPR=Math.min(2.5,(devicePixelRatio||1)*s);cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);{const bg=$('bg');bg.width=W*DPR;bg.height=H*DPR;bg.getContext('2d').setTransform(DPR,0,0,DPR,0,0)}
+ DPR=Math.min(2.5,(devicePixelRatio||1)*s);cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);{const bg=$('bg'),BD=window.BGLO?1:Math.min(DPR,1.5);bg.width=Math.round(W*BD);bg.height=Math.round(H*BD);window.BGD=BD}
  glc.width=Math.round(W*DPR);glc.height=Math.round(H*DPR);{const sf=getComputedStyle($('safe'));SAT=Math.max(0,(parseFloat(sf.paddingTop)||0)-STY)/s;SAB=(Math.max(0,(parseFloat(sf.paddingBottom)||0)-STY)+extra)/s;const rs=document.documentElement.style;rs.setProperty('--sat',SAT+'px');rs.setProperty('--sab',SAB+'px')}setupCam()}
 addEventListener('resize',resize);
 [50,300,800,1500,3000].forEach(t=>setTimeout(rzCheck,t));setInterval(rzCheck,1000);addEventListener('pageshow',()=>setTimeout(rzCheck,60));addEventListener('orientationchange',()=>setTimeout(rzCheck,300));document.addEventListener('visibilitychange',()=>{if(!document.hidden){setTimeout(rzCheck,60);setTimeout(rzCheck,500)}});
