@@ -770,7 +770,7 @@ function cfg(n){
 }
 /* expected player power at level n (base upgrades + captains) */
 function PWR(n){const md=Math.min(8,Math.floor(n/8)),cd=n<10?0:n<30?.16:n<60?.22:.4,wl=Math.min(5,Math.round(n/14));return{dm:(1+.15*md)*(1+cd),wl:1+.25*wl}}
-const VERSION='1.55';
+const VERSION='1.56';
 const PITY=50;
 const CTIER=[[1500,.3],[1000,.2],[600,.1],[300,.05]];
 const DIFF={g:1,w:1};
@@ -1551,7 +1551,7 @@ const SPR=(()=>{const L={},ready={};
  const ROADS={};function getRoad(ch){const key=ZSPR['road'+ch]?'road'+ch:null;if(!key)return null;if(!ROADS[key]){const im=new Image();im.src=ZSPR[key];ROADS[key]=im}const im=ROADS[key];return im.complete&&im.width?im:null}
  const bgc=$('bg'),B2=bgc.getContext('2d');
  let SLC=null,SLK='';function slices(){const key=W+'x'+H+':'+py(0).toFixed(2)+':'+py(10).toFixed(2);if(SLC&&SLK===key)return SLC;SLK=key;const out=[],yTop=Math.max(0,py(LEN+6));let pd=null,pyy=null;for(let y=H;y>=yTop-2;y-=(Q.lo?(y>H*.55?8:4):(y>H*.55?5:3))){let lo=SQD-6,hi=LEN+8;for(let i=0;i<22;i++){const m=(lo+hi)/2;if(py(m)>y)lo=m;else hi=m}const d=(lo+hi)/2;if(pd!==null)out.push([pd,d,pyy,y]);pd=d;pyy=y}SLC=out;return out}
- function background(){qTick();const X=B2;X.save();const BD=window.BGD||1;X.setTransform(BD,0,0,BD,0,0);X.clearRect(0,0,W,H);
+ let BGT=0;function background(){qTick();{const t=performance.now()/1000,dt=BGT?Math.min(.05,t-BGT):0;BGT=t;if(S&&S.phase==='run'&&!(S.hs>0))S.decoOff=(S.decoOff||0)+dt*2.4*S.C.spd*DZ}const X=B2;X.save();const BD=window.BGD||1;X.setTransform(BD,0,0,BD,0,0);X.clearRect(0,0,W,H);
   const C=S?S.C:(ambCfg||cfg(3)),T=C.T,hy=py(LEN+6);
   const sk=X.createLinearGradient(0,0,0,hy+4);sk.addColorStop(0,T.fog);sk.addColorStop(1,T.gnd);X.fillStyle=sk;X.fillRect(0,0,W,hy+4);
   X.fillStyle=T.gnd;X.fillRect(0,hy,W,H-hy);
