@@ -784,7 +784,7 @@ function cfg(n){
 }
 /* expected player power at level n (base upgrades + captains) */
 function PWR(n){const md=Math.min(8,Math.floor(n/8)),cd=n<10?0:n<30?.16:n<60?.22:.4,wl=Math.min(5,Math.round(n/14));return{dm:(1+.15*md)*(1+cd),wl:1+.25*wl}}
-const VERSION='1.68';
+const VERSION='1.69';
 const PITY=50;
 const CTIER=[[1500,.3],[1000,.2],[600,.1],[300,.05]];
 const DIFF={g:1,w:1};
@@ -1855,7 +1855,7 @@ function nextStage(){S.stg++;S.stT=0;const s=stage();if(!s)return;
 /* ================= spawning ================= */
 function spawnZ(C,lane,type,d,x){
  const t=ZT[type],x0=laneX0(C,lane),w=laneW(C);
- const hp=S?C.ratio*(1+clamp(S.t/C.dur,0,1)*.6)*Math.pow(Math.max(S.sol,5),.92)*30/S.R*t.hp/1.25*S.G*.8*(C.n>=6?1.2:1):1e9;
+ const hp=S?C.ratio*(1+clamp(S.t/C.dur,0,1)*.6)*Math.pow(Math.max(S.sol,5),.92)*30/S.R*t.hp/1.25*S.G*.8*(C.n>=6?1.44:1):1e9;
  Z.push({type,lane,x:x!==undefined?x:x0+w/2+rand(-1,1)*w*.42,d:d||LEN+rand(0,4),hp,max:hp,spd:t.spd*C.spd*rand(.88,1.12)*(S?1-S.cap.slow:1),sz:t.sz*rand(.94,1.06),
   spr:ri(0,3),yaw:rand(-.25,.25),fl:-1,wob:Math.random()*TAU,stop:type==='s'?rand(9,13):0,spT:rand(1,2.5),jt:rand(2,4),jmp:0,jy:0,lb:-1});
 }
@@ -1886,7 +1886,7 @@ function spawnTick(dt){
 function spawnBoss(mini){
  const C=S.C,zl=zLanes(C),cnt=mini?1:C.nb;
  for(let i=0;i<cnt;i++){const lane=zl[i%zl.length],bx=laneC(C,lane)+(cnt>1&&zl.length===1?(i?.2:-.2):0);
-  const hp=(dpsNow()*(mini?3:(C.n>50?8.5:10)*C.bmul)/(cnt>1?1.4:1)+(mini?800:3000))*S.G*1.1*.8*1.2*1.2*(C.n>=6?1.1:1)*(mini?1:(C.n<=20?.8:.9)*.9);
+  const hp=(dpsNow()*(mini?3:(C.n>50?8.5:10)*C.bmul)/(cnt>1?1.4:1)+(mini?800:3000))*S.G*1.1*.8*1.2*1.2*(C.n>=6?1.21:1)*(mini?1:(C.n<=20?.8:.9)*.9);
   S.bosses.push({mini,lane,x:bx,d:LEN-1-i*2.5,hp,max:hp,spd:(mini?1:.75)*(1+C.n*.003)*(1-S.cap.slow),sz:mini?1.75:C.bsz*(cnt>1?.9:1),t:(C.bt+i)%4,
    ab:mini?(C.n>=20?[C.ab[0]]:[]):C.ab,cd:{charge:5+i,summon:3+i*1.5,throw:3.5+i,armor:6+i},armor:0,chg:0,warnC:0,atk:0,fl:-1,dead:0,name:mini?'小 Boss':C.bname+(cnt>1?(i?' B':' A'):'')})}
  if(mini){S.banner={a:'小 Boss 出現',b:'擊倒牠才能進入下一波',t:2,red:1};SFX.roar();shake(8)}
